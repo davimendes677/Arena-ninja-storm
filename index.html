@@ -16,9 +16,11 @@
 <div id="overlay"><div class="card"><h1>ARENA NINJA STORM</h1><div class="sub" id="intro">Uma arena ninja 3D. Escolha seu personagem e enfrente rivais em batalhas com combos, chakra e técnicas especiais.</div><div class="row"><button id="storyBtn">MODO HISTÓRIA</button><button class="secondary" id="freeBtn">BATALHA LIVRE</button></div><div class="sub"><b>ESCOLHA SEU NINJA</b></div><div class="row" id="roster"><button class="pick selected" data-pick="Naruto">NARUTO</button><button class="pick" data-pick="Sasuke">SASUKE</button><button class="pick" data-pick="Sakura">SAKURA</button><button class="pick" data-pick="Kakashi">KAKASHI</button></div><div id="chapterText">HISTÓRIA: O reencontro</div><div class="sub">Controles: direcional, ataque, técnica, pulo, defesa e esquiva. No teclado: WASD + J + K + L + Shift.</div></div></div>
 <button id="menuBtn">☰ MENU</button><div id="toast"></div><div id="hint">J ataque • K técnica • L defesa • ⇧ esquiva • C chakra</div>
 <div id="controls"><div class="pad"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="right">▶</button><button class="ctrl" data-key="forward">▲</button><button class="ctrl" data-key="back">▼</button></div><div class="acts"><button class="ctrl" data-key="jump">↟</button><button class="ctrl" data-key="guard">◉</button><button class="ctrl" data-key="dash">⇧</button><button class="ctrl" data-key="charge">C</button><button class="ctrl attack" data-key="attack">J</button><button class="ctrl skill" data-key="special">K</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>
+
+<script type="module">
+import * as THREE_NS from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+const THREE={...THREE_NS,GLTFLoader};
 (()=> {
 const $=id=>document.getElementById(id),overlay=$('overlay'),keys={};let active=false,last=0,player,enemy,chosen='Naruto',story=true,chapter=0,shots=[],effects=[],toastTimer=0;
 const chapters=[['Sasuke','O REENCONTRO'],['Gaara','A FORÇA DA AREIA'],['Itachi','O OLHAR DO SHARINGAN'],['Sasuke','O VALE DO DESTINO']];
