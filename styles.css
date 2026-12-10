@@ -25,3 +25,7 @@
 #game.combat-active{touch-action:none}
 @media(max-width:700px){#touch{min-height:135px;padding:8px 10px max(10px,env(safe-area-inset-bottom))}.joystick{width:112px}.stick-ring{width:92px;height:92px}.stick-knob{width:42px;height:42px}#touch .actions{grid-template-columns:repeat(3,48px);gap:5px}#touch .actions button{height:42px;min-width:48px;font-size:10px}}
 @media(max-width:380px){#touch .actions{grid-template-columns:repeat(3,43px);gap:4px}#touch .actions button{min-width:43px;height:39px;font-size:9px}.joystick{width:96px}.stick-ring{width:82px;height:82px}}
+
+#comboDisplay{position:absolute;top:31%;left:50%;transform:translateX(-50%);font:900 clamp(18px,3vw,34px) 'Barlow Condensed';letter-spacing:.16em;color:#ffd27a;text-shadow:0 3px 12px #000;pointer-events:none}
+.setup-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:700px){.setup-grid{grid-template-columns:1fr}#comboDisplay{top:27%}}
