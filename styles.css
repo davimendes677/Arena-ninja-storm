@@ -29,3 +29,6 @@
 #comboDisplay{position:absolute;top:31%;left:50%;transform:translateX(-50%);font:900 clamp(18px,3vw,34px) 'Barlow Condensed';letter-spacing:.16em;color:#ffd27a;text-shadow:0 3px 12px #000;pointer-events:none}
 .setup-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:700px){.setup-grid{grid-template-columns:1fr}#comboDisplay{top:27%}}
+
+#setup .setup-grid select{min-height:46px}
+@media(min-width:701px){.setup-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
