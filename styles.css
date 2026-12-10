@@ -32,3 +32,89 @@
 
 #setup .setup-grid select{min-height:46px}
 @media(min-width:701px){.setup-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+
+/* MENU CINEMATOGRÁFICO: nova identidade visual */
+#menu{
+  isolation:isolate;
+  overflow:hidden;
+  align-items:center;
+  padding:5vh 8vw;
+  background:
+    radial-gradient(ellipse at 78% 48%,rgba(222,91,38,.19),transparent 34%),
+    linear-gradient(90deg,rgba(5,8,14,.98) 0%,rgba(7,11,18,.91) 39%,rgba(7,11,18,.38) 72%,rgba(5,8,14,.55) 100%);
+}
+#menu:before{
+  content:"";
+  position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(115deg,transparent 0 58%,rgba(255,255,255,.045) 58.1%,transparent 58.4%),
+    repeating-linear-gradient(0deg,transparent 0 79px,rgba(255,255,255,.035) 80px),
+    repeating-linear-gradient(90deg,transparent 0 79px,rgba(255,255,255,.025) 80px);
+  mask-image:linear-gradient(90deg,#000,transparent 85%);
+}
+#menu:after{
+  content:"";
+  position:absolute;z-index:-1;right:5%;top:12%;width:min(46vw,650px);height:min(46vw,650px);
+  border:1px solid rgba(255,174,104,.24);border-radius:50%;
+  box-shadow:0 0 0 22px rgba(255,255,255,.018),0 0 0 68px rgba(255,255,255,.014),0 0 90px rgba(255,102,43,.13);
+  pointer-events:none;
+}
+.brand{top:6%;left:8%;gap:3px}
+.brand span{font-size:14px;letter-spacing:.48em;color:#ffb66c}
+.brand strong{font-size:clamp(32px,4vw,56px);letter-spacing:.045em;text-shadow:0 5px 25px #000}
+.brand small{font-size:9px;letter-spacing:.38em;color:#b8c0ca}
+.menu-panel{
+  position:relative;width:min(390px,88vw);margin-top:8vh;padding:22px 22px 18px 25px;
+  border-left:2px solid var(--orange);
+  background:linear-gradient(90deg,rgba(10,15,23,.88),rgba(10,15,23,.54) 78%,transparent);
+  box-shadow:18px 0 55px rgba(0,0,0,.12);
+}
+.menu-panel:before{content:"";position:absolute;left:-2px;top:0;width:44px;height:3px;background:#ffd08c;box-shadow:0 0 18px #ff6b2c}
+.menu-panel .eyebrow{font-size:10px;letter-spacing:.34em;margin:0 0 12px}
+.menu-panel h1{font-size:clamp(48px,6vw,76px);letter-spacing:.015em;margin:0 0 23px;text-shadow:0 5px 20px #000}
+.menu-panel h1 em{color:#ff8750;text-shadow:0 0 24px #e75c2b55}
+.menu-panel button{
+  position:relative;min-height:49px;margin:6px 0;padding:11px 15px 11px 18px;
+  border:1px solid rgba(196,207,219,.25);border-left:3px solid rgba(255,255,255,.28);
+  background:linear-gradient(100deg,rgba(29,39,52,.94),rgba(15,21,30,.76));
+  font-size:16px;letter-spacing:.17em;overflow:hidden;
+}
+.menu-panel button:before{content:"";position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,rgba(255,111,53,.22),transparent);transition:width .25s}
+.menu-panel button:hover:before{width:100%}
+.menu-panel button:hover{border-color:#ff9a63;border-left-color:#ff9a63;background:rgba(42,34,31,.94);transform:translateX(7px)}
+.menu-panel .primary{border:1px solid #ff9a63;border-left:3px solid #ffd19b;background:linear-gradient(100deg,#ff8646,#d94b24);box-shadow:0 7px 24px #d84d273b;color:#180e0a}
+.menu-panel .primary:hover{background:linear-gradient(100deg,#ffa064,#ed5c2c);box-shadow:0 8px 30px #e85c3e65}
+.menu-panel button b{font-size:26px;line-height: .7}
+.menu-foot{margin-top:19px;font-size:9px;letter-spacing:.2em;color:#9ba5b1}
+.menu-side{right:8%;bottom:10%;width:min(34vw,390px);text-align:right}
+.menu-side span{
+  display:block;font-size:clamp(130px,22vw,280px);line-height:.78;
+  color:rgba(255,255,255,.055);-webkit-text-stroke:1px rgba(255,190,130,.25);
+  text-shadow:0 0 65px rgba(255,104,48,.16);
+}
+.menu-side p{
+  display:inline-block;margin-top:20px;padding:10px 14px;border-right:2px solid var(--orange);
+  background:linear-gradient(90deg,transparent,rgba(7,11,18,.74));
+  font:600 15px 'Barlow Condensed';letter-spacing:.19em;text-transform:uppercase;color:#e6e0d6;
+}
+@media(max-width:700px){
+  #menu{padding:0 5vw;background:linear-gradient(90deg,rgba(5,8,14,.97),rgba(5,8,14,.86) 72%,rgba(5,8,14,.64))}
+  #menu:after{width:76vw;height:76vw;right:-24%;top:19%;box-shadow:0 0 0 17px rgba(255,255,255,.018),0 0 0 48px rgba(255,255,255,.012),0 0 65px rgba(255,102,43,.12)}
+  .brand{top:4.5%;left:6%}
+  .brand strong{font-size:34px}
+  .brand small{font-size:8px}
+  .menu-panel{width:min(360px,91vw);margin-top:12vh;padding:17px 15px 13px 18px}
+  .menu-panel h1{font-size:53px;margin-bottom:17px}
+  .menu-panel button{min-height:43px;padding:9px 12px;font-size:14px;margin:5px 0}
+  .menu-foot{font-size:8px;margin-top:13px}
+  .menu-side{right:5%;bottom:4%;width:40vw}
+  .menu-side span{font-size:100px}
+  .menu-side p{font-size:10px;margin-top:8px;padding:6px 8px}
+}
+@media(max-height:700px) and (min-width:701px){
+  .menu-panel{margin-top:10vh;padding-top:14px;padding-bottom:10px}
+  .menu-panel h1{font-size:48px;margin-bottom:12px}
+  .menu-panel button{min-height:39px;margin:4px 0;padding:8px 12px}
+  .menu-foot{margin-top:10px}
+}
