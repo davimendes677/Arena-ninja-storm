@@ -118,3 +118,17 @@
   .menu-panel button{min-height:39px;margin:4px 0;padding:8px 12px}
   .menu-foot{margin-top:10px}
 }
+
+/* HUD inspirado nos medidores de suporte e substituição da série Storm */
+#supportDisplay{
+ position:absolute;left:50%;top:calc(4% + 86px);transform:translateX(-50%);
+ padding:5px 11px;border:1px solid rgba(173,220,242,.42);
+ background:rgba(8,15,24,.78);color:#c7eaff;
+ font:700 10px 'Barlow Condensed';letter-spacing:.17em;
+ text-shadow:0 2px 8px #000;white-space:nowrap
+}
+@media(max-width:700px){#supportDisplay{top:calc(3% + 68px);font-size:9px;padding:4px 8px}}
+#menu .menu-panel button{min-height:46px}
+#menu .menu-panel button.primary{letter-spacing:.2em}
+#touch .actions button[data-key="e"]{background:linear-gradient(145deg,#246d7e,#123b4b);border-color:#8beaff}
+#touch .actions button[data-key="r"]{background:linear-gradient(145deg,#596675,#26313e);border-color:#c8d6e6}
