@@ -8,3 +8,20 @@
 @media(max-width:700px){#menu{padding:0 7vw;background:linear-gradient(90deg,#090c12ed,#090c12a8 70%,#090c1270)}.brand{top:5%;left:7%}.menu-panel{margin-top:14vh}.menu-panel h1{font-size:54px}.menu-side{right:6%;bottom:7%}.menu-side span{font-size:100px}.menu-side p{font-size:12px}.menu-foot{font-size:8px}.setup-grid{grid-template-columns:1fr;gap:9px}.setup-grid select{padding:10px}.preview{margin:14px 0}.setup-head{left:7%;right:7%}#setup{padding:12vh 7vw}.fighter-hud{top:3%;width:39%}.fighter-name{font-size:16px}.bar{height:10px}.round{top:3%;font-size:9px}.round b{font-size:18px}.exit{margin-top:56px}.controls-help{display:none}#touch{padding:0 10px 5px}.actions{grid-template-columns:repeat(3,52px);gap:5px}.actions button{height:43px;font-size:11px}.pad>button,.pad div button{width:43px;height:38px}.menu-panel button{padding:12px 14px}}
 /* atualização mobile: botões maiores e área segura */
 #touch{bottom:max(2%,env(safe-area-inset-bottom));z-index:7}.pad button,.actions button{min-height:44px}.actions button{border-radius:5px;box-shadow:0 3px 12px #0008}.actions button:focus-visible,.pad button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Controles mobile robustos */
+#touch{z-index:30;position:fixed;left:0;right:0;bottom:0;min-height:150px;padding:12px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));align-items:flex-end;justify-content:space-between;gap:12px;pointer-events:none;touch-action:none}
+#touch.hidden{display:none!important}
+#touch .pad,#touch .actions{pointer-events:auto;touch-action:none}
+.joystick{width:142px;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.stick-ring{width:112px;height:112px;border:2px solid #ffffff9c;border-radius:50%;background:radial-gradient(circle,#253343dc,#101721d9);box-shadow:0 4px 22px #0009;display:grid;place-items:center;touch-action:none}
+.stick-knob{width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#ff9b55,#d94b20);border:2px solid #ffe0c8;box-shadow:0 3px 12px #0009;transform:translate(0,0);pointer-events:none}
+.joystick span{font:700 10px 'Barlow Condensed';letter-spacing:.2em;color:#fff;text-shadow:0 2px 5px #000}
+#touch .actions{display:grid;grid-template-columns:repeat(3,minmax(48px,60px));gap:7px;max-width:205px}
+#touch .actions button{height:48px;min-width:48px;border:1px solid #ffffff9c;border-radius:7px;background:rgba(13,20,30,.88);color:#fff;font:800 12px 'Barlow Condensed';touch-action:none;user-select:none;-webkit-user-select:none}
+#touch .actions button[data-key="l"]{background:linear-gradient(145deg,#a83d24,#622015);border-color:#ffb06d}
+#touch .actions button[data-key="k"]{background:linear-gradient(145deg,#176c9c,#12334c);border-color:#7bdcff}
+#touch .actions button.is-pressed{filter:brightness(1.7);transform:scale(.96);border-color:#ffd18a}
+#game.combat-active{touch-action:none}
+@media(max-width:700px){#touch{min-height:135px;padding:8px 10px max(10px,env(safe-area-inset-bottom))}.joystick{width:112px}.stick-ring{width:92px;height:92px}.stick-knob{width:42px;height:42px}#touch .actions{grid-template-columns:repeat(3,48px);gap:5px}#touch .actions button{height:42px;min-width:48px;font-size:10px}}
+@media(max-width:380px){#touch .actions{grid-template-columns:repeat(3,43px);gap:4px}#touch .actions button{min-width:43px;height:39px;font-size:9px}.joystick{width:96px}.stick-ring{width:82px;height:82px}}
