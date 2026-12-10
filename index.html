@@ -13,7 +13,7 @@
 </style></head>
 <body>
 <div id="hud"><div class="fighterHud"><div class="name" id="pName">NARUTO</div><div class="bar"><div id="pHp" class="hp"></div></div><div class="chakra"><i id="pCh"></i></div></div><div id="vs">VS</div><div class="fighterHud right"><div class="name" id="eName">SASUKE</div><div class="bar"><div id="eHp" class="hp"></div></div><div class="chakra"><i id="eCh"></i></div></div></div>
-<div id="overlay"><div class="card"><h1>ARENA NINJA STORM</h1><div class="sub" id="intro">Uma arena ninja 3D. Escolha seu personagem e enfrente rivais em batalhas com combos, chakra e técnicas especiais.</div><div class="row"><button id="storyBtn">MODO HISTÓRIA</button><button class="secondary" id="freeBtn">BATALHA LIVRE</button></div><div class="sub"><b>ESCOLHA SEU NINJA</b></div><div class="row" id="roster"><button class="pick selected" data-pick="Naruto">NARUTO</button><button class="pick" data-pick="Sasuke">SASUKE</button><button class="pick" data-pick="Sakura">SAKURA</button><button class="pick" data-pick="Kakashi">KAKASHI</button></div><div id="chapterText">HISTÓRIA: O reencontro</div><div class="sub">Controles: direcional, ataque, técnica, pulo, defesa e esquiva. No teclado: WASD + J + K + L + Shift.</div></div></div>
+<div id="overlay"><div class="card"><h1>ARENA NINJA STORM</h1><div class="sub" id="intro">Uma arena ninja 3D. Escolha seu personagem e enfrente rivais em batalhas com combos, chakra e técnicas especiais.</div><div class="row"><button id="storyBtn">MODO HISTÓRIA</button><button class="secondary" id="freeBtn">BATALHA LIVRE</button></div><div class="sub"><b>ESCOLHA SEU NINJA</b></div><div class="row" id="roster"><button class="pick selected" data-pick="Naruto">NARUTO</button><button class="pick" data-pick="Sasuke">SASUKE</button><button class="pick" data-pick="Sakura">SAKURA</button><button class="pick" data-pick="Kakashi">KAKASHI</button></div><div class="sub"><b>ESCOLHA A ARENA 3D</b></div><div class="row" id="arenaSelect"><button class="pick selected" data-arena="0">VILA DA FOLHA</button><button class="pick" data-arena="1">VALE DO FIM</button><button class="pick" data-arena="2">DESERTO</button><button class="pick" data-arena="3">FLORESTA</button></div><div id="chapterText">HISTÓRIA: O reencontro</div><div class="sub">Controles: direcional, ataque, técnica, pulo, defesa e esquiva. No teclado: WASD + J + K + L + Shift.</div></div></div>
 <button id="menuBtn">☰ MENU</button><div id="toast"></div><div id="hint">J ataque • K técnica • L defesa • ⇧ esquiva • C chakra</div>
 <div id="controls"><div class="pad"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="right">▶</button><button class="ctrl" data-key="forward">▲</button><button class="ctrl" data-key="back">▼</button></div><div class="acts"><button class="ctrl" data-key="jump">↟</button><button class="ctrl" data-key="guard">◉</button><button class="ctrl" data-key="dash">⇧</button><button class="ctrl" data-key="charge">C</button><button class="ctrl attack" data-key="attack">J</button><button class="ctrl skill" data-key="special">K</button></div></div>
 
@@ -27,16 +27,44 @@ const chapters=[['Sasuke','O REENCONTRO'],['Gaara','A FORÇA DA AREIA'],['Itachi
 const palette={Naruto:[0xf08a27,0x285ca0,0xf5c13d],Sasuke:[0x26334c,0x7650a5,0x161c2c],Sakura:[0xe879a0,0xa83262,0xffc0d5],Kakashi:[0x52667e,0x26374f,0xaebdca],Gaara:[0x9e6044,0x704432,0x9b3a2e],Itachi:[0x25283a,0x8e2636,0x171a28]};
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b6d2);scene.fog=new THREE.Fog(0x91b6d2,28,75);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,150);camera.position.set(0,8,16);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;document.body.insertBefore(renderer.domElement,document.body.firstChild);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;document.body.insertBefore(renderer.domElement,document.body.firstChild);
 scene.add(new THREE.HemisphereLight(0xe5f5ff,0x394050,2.1));const sun=new THREE.DirectionalLight(0xffe3b8,2.8);sun.position.set(-9,16,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-20;sun.shadow.camera.right=20;sun.shadow.camera.top=20;sun.shadow.camera.bottom=-20;scene.add(sun);
 const toon=c=>new THREE.MeshToonMaterial({color:c});const standard=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const ground=new THREE.Mesh(new THREE.CircleGeometry(42,80),standard(0x65747c));ground.rotation.x=-Math.PI/2;ground.position.y=-.42;ground.receiveShadow=true;scene.add(ground);
-const platform=new THREE.Mesh(new THREE.CylinderGeometry(10,10,.55,64),standard(0xaaa79a));platform.position.y=-.22;platform.receiveShadow=true;platform.castShadow=true;scene.add(platform);
-const ring=new THREE.Mesh(new THREE.RingGeometry(8.6,8.85,80),new THREE.MeshBasicMaterial({color:0xf2c77b,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.065;scene.add(ring);
-const inner=new THREE.Mesh(new THREE.CircleGeometry(8.55,64),new THREE.MeshToonMaterial({color:0xb0a18b}));inner.rotation.x=-Math.PI/2;inner.position.y=.061;scene.add(inner);
-for(let i=0;i<28;i++){let a=i/28*Math.PI*2,r=16+(i%4)*1.5,h=3+(i%5)*.7;let b=new THREE.Mesh(new THREE.BoxGeometry(1.5,h,1.5),toon(i%2?0x647a87:0x465e72));b.position.set(Math.cos(a)*r,h/2-.3,Math.sin(a)*r);b.castShadow=true;scene.add(b);let roof=new THREE.Mesh(new THREE.ConeGeometry(1.3,.9,4),toon(0x35485d));roof.position.set(b.position.x,h+.12,b.position.z);roof.rotation.y=Math.PI/4;roof.castShadow=true;scene.add(roof)}
-// Rochas e árvores estilizadas no limite da arena
-for(let i=0;i<10;i++){let a=i/10*Math.PI*2,x=Math.cos(a)*12,z=Math.sin(a)*12;let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,1.8,7),toon(0x654832));trunk.position.set(x,.7,z);scene.add(trunk);let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15,1),toon(i%2?0x527c63:0x3e705b));crown.position.set(x,2,z);crown.scale.y=1.25;scene.add(crown)}
+const arenaRoot=new THREE.Group();scene.add(arenaRoot);
+const arenas=[
+ {id:'vila',name:'VILA DA FOLHA',sky:0x8bb8d8,fog:0x8bb8d8,floor:0x9d9a8d,ring:0xf4cf7c,accent:0x496d8a},
+ {id:'vale',name:'VALE DO FIM',sky:0x9aa7b5,fog:0x8795a4,floor:0x686d73,ring:0xb4d4e8,accent:0x536b83},
+ {id:'deserto',name:'DESERTO DA AREIA',sky:0xe9b987,fog:0xd8a978,floor:0xc6a16e,ring:0xf5df9b,accent:0x956343},
+ {id:'floresta',name:'FLORESTA OCULTA',sky:0x547b73,fog:0x496b63,floor:0x526c4f,ring:0xa5d38a,accent:0x315b49}
+];
+let selectedArena=0;
+function addArenaMesh(g,material,x,y,z,rx=0,ry=0,rz=0){const m=new THREE.Mesh(g,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=false;m.receiveShadow=false;arenaRoot.add(m);return m}
+function buildArena(index){
+ while(arenaRoot.children.length){const o=arenaRoot.children.pop();o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose()}})}
+ const a=arenas[index];scene.background.setHex(a.sky);scene.fog.color.setHex(a.fog);
+ const floorMat=standard(a.floor),stone=toon(a.accent),dark=toon(0x344454);
+ addArenaMesh(new THREE.CircleGeometry(48,48),floorMat,0,-.48,0,-Math.PI/2);
+ addArenaMesh(new THREE.CylinderGeometry(10,10,.55,48),standard(a.floor),0,-.22,0);
+ addArenaMesh(new THREE.RingGeometry(8.6,8.88,64),new THREE.MeshBasicMaterial({color:a.ring,side:THREE.DoubleSide}),0,.065,0,-Math.PI/2);
+ addArenaMesh(new THREE.CircleGeometry(8.55,48),toon(a.floor),0,.061,0,-Math.PI/2);
+ // Borda da arena em peças 3D baixas.
+ for(let i=0;i<16;i++){const ang=i*Math.PI/8,x=Math.cos(ang)*10.5,z=Math.sin(ang)*10.5;addArenaMesh(new THREE.BoxGeometry(1.1,.65,.8),stone,x,.1,z,0,-ang,0)}
+ if(a.id==='vila'){
+  for(let i=0;i<12;i++){const ang=i*Math.PI/6,r=17+(i%3)*1.4,x=Math.cos(ang)*r,z=Math.sin(ang)*r,h=3.2+(i%4)*.55;addArenaMesh(new THREE.BoxGeometry(2.5,h,2.3),stone,x,h/2-.2,z);addArenaMesh(new THREE.ConeGeometry(1.85,1.15,4),dark,x,h+.35,z,0,Math.PI/4)}
+  // Portão monumental ao fundo.
+  addArenaMesh(new THREE.BoxGeometry(8,.8,.9),toon(0x70452e),0,6,-19);addArenaMesh(new THREE.BoxGeometry(.9,6,.9),toon(0x70452e),-3.5,3,-19);addArenaMesh(new THREE.BoxGeometry(.9,6,.9),toon(0x70452e),3.5,3,-19);
+ }else if(a.id==='vale'){
+  for(let i=0;i<9;i++){const x=(i-4)*4.3,h=7+(i%3)*2;addArenaMesh(new THREE.ConeGeometry(3.2,h,5),stone,x,h/2-1,-18+(i%2)*2,0,i*.22,0)}
+  for(let side of [-1,1]){addArenaMesh(new THREE.BoxGeometry(3,7,2),toon(0x586d7b),side*13,3,-4);addArenaMesh(new THREE.ConeGeometry(2,3,5),toon(0x6f8792),side*13,7,-4)}
+ }else if(a.id==='deserto'){
+  for(let i=0;i<18;i++){const ang=i*2.399,r=13+(i%4)*3,x=Math.cos(ang)*r,z=Math.sin(ang)*r,h=2+(i%5)*1.1;addArenaMesh(new THREE.ConeGeometry(1.1+(i%3)*.4,h,5),toon(i%2?0xa87549:0x8e6545),x,h/2-.2,z,0,ang,0)}
+  for(let i=0;i<5;i++)addArenaMesh(new THREE.CylinderGeometry(1.2,2.4,5+i%2*2,6),toon(0xb78b5b),(i-2)*7,2,-20,0,0,.08);
+ }else{
+  for(let i=0;i<18;i++){const ang=i*2.399,r=13+(i%4)*2,x=Math.cos(ang)*r,z=Math.sin(ang)*r;addArenaMesh(new THREE.CylinderGeometry(.22,.38,3.5,7),toon(0x684a34),x,1.5,z);addArenaMesh(new THREE.IcosahedronGeometry(1.8,1),toon(i%2?0x3d7655:0x55845b),x,3.7,z)}
+  for(let i=0;i<7;i++){const x=(i-3)*4;addArenaMesh(new THREE.CylinderGeometry(.1,.1,14,6),toon(0x5c4637),x,7,-17,0,0,Math.PI/2)}
+ }
+}
+buildArena(0);
 function part(parent,g,c,p){let o=new THREE.Mesh(g,toon(c));o.position.set(...p);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const glbLoader=new THREE.GLTFLoader();
 const ninjaModels={
@@ -74,14 +102,14 @@ function beginStory(){story=true;chapter=0;spawn(chapters[0][0]);$('chapterText'
 function beginFree(){story=false;spawn('Sasuke');$('chapterText').textContent='BATALHA LIVRE';reset()}
 function menu(){active=false;overlay.style.display='grid';$('intro').textContent='Escolha seu ninja e entre em uma batalha 3D com combos, chakra, técnicas especiais, defesa e esquiva.';$('storyBtn').textContent='MODO HISTÓRIA';$('storyBtn').onclick=beginStory;$('freeBtn').onclick=beginFree}
 $('storyBtn').onclick=beginStory;$('freeBtn').onclick=beginFree;$('menuBtn').onclick=menu;
-document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{chosen=b.dataset.pick;document.querySelectorAll('[data-pick]').forEach(x=>x.classList.toggle('selected',x===b));$('intro').textContent='Personagem selecionado: '+chosen+'. Escolha um modo para começar.'});
+document.querySelectorAll('[data-arena]').forEach(b=>b.onclick=()=>{selectedArena=Number(b.dataset.arena);buildArena(selectedArena);document.querySelectorAll('[data-arena]').forEach(x=>x.classList.toggle('selected',x===b));$('chapterText').textContent='ARENA: '+arenas[selectedArena].name});\ndocument.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{chosen=b.dataset.pick;document.querySelectorAll('[data-pick]').forEach(x=>x.classList.toggle('selected',x===b));$('intro').textContent='Personagem selecionado: '+chosen+'. Escolha um modo para começar.'});
 function updateF(f,foe,isPlayer,dt){f.ch=Math.min(100,f.ch+(keys.charge&&isPlayer?.23:.035));if(f.stun>0)f.stun--;if(f.attackCooldown>0)f.attackCooldown--;if(f.specialCooldown>0)f.specialCooldown--;if(f.invuln>0)f.invuln--;if(f.attack>0){f.attack--;if(!f.attack){f.body.rotation.x=0;f.body.rotation.z=0;f.body.position.y=0}}if(f.dashing>0)f.dashing--;f.guard=isPlayer&&keys.guard&&f.stun===0;
 let dx=0,dz=0;if(isPlayer){dx=(keys.right?1:0)-(keys.left?1:0);dz=(keys.back?1:0)-(keys.forward?1:0);if(keys.attack)melee(f);if(keys.special)special(f);if(keys.dash)dash(f);if(keys.jump&&f.ground){f.vy=.24;f.ground=false}}else{let vx=foe.root.position.x-f.root.position.x,vz=foe.root.position.z-f.root.position.z,d=Math.hypot(vx,vz);if(d>2.15){dx=Math.sign(vx);dz=Math.sign(vz)*.35}else if(Math.random()<.035)melee(f);if(d>4.5&&Math.random()<.012&&f.ch>30)special(f);f.guard=d<2&&Math.random()<.025}
 if(f.guard){dx*=.15;dz*=.15}if(f.stun){dx=0;dz=0}let len=Math.hypot(dx,dz);if(len){dx/=Math.max(1,len);dz/=Math.max(1,len);let speed=f.dashing?13: f.guard?1.2:5.2;f.root.position.x+=dx*speed*dt;f.root.position.z+=dz*speed*.8*dt;f.face=dx||f.face;f.walk+=dt*11}
 f.root.position.x=THREE.MathUtils.clamp(f.root.position.x,-8,8);f.root.position.z=THREE.MathUtils.clamp(f.root.position.z,-6.5,6.5);f.root.position.y+=f.vy;if(!f.ground||f.vy){f.vy-=.012;if(f.root.position.y<=0){f.root.position.y=0;f.vy=0;f.ground=true}}
 f.body.rotation.y=f.face>0?Math.PI/2:-Math.PI/2;f.body.position.y=Math.abs(Math.sin(f.walk))*.055;f.body.rotation.x=f.guard?-.22:Math.sin(f.walk)*.055;if(f.guard)f.body.rotation.z=-f.face*.08;f.aura.material.opacity=f.ch>70?.24:0;f.aura.scale.setScalar(1+Math.sin(last*.006)*.08)}
 function finish(){active=false;let won=player.hp>0;$('intro').textContent=won?'Você venceu a batalha!':'Você foi derrotado. Prepare-se e tente novamente.';$('storyBtn').textContent=won&&story&&chapter<chapters.length-1?'PRÓXIMO CAPÍTULO':'RECOMEÇAR';$('storyBtn').onclick=()=>{if(won&&story&&chapter<chapters.length-1){chapter++;spawn(chapters[chapter][0]);$('chapterText').textContent='HISTÓRIA: '+chapters[chapter][1];reset()}else if(story)beginStory();else beginFree()};$('freeBtn').textContent='BATALHA LIVRE';$('freeBtn').onclick=beginFree;overlay.style.display='grid';say(won?'VITÓRIA!':'DERROTA')}
-function loop(t){requestAnimationFrame(loop);let dt=Math.min((t-last||16)/1000,.04);last=t;if(active){updateF(player,enemy,true,dt);updateF(enemy,player,false,dt);
+function loop(t){requestAnimationFrame(loop);if(t-last<24)return;let dt=Math.min((t-last||24)/1000,.04);last=t;if(active){updateF(player,enemy,true,dt);updateF(enemy,player,false,dt);
 for(let s of shots){s.mesh.position.x+=s.owner.face*dt*14;s.life--;let target=s.owner===player?enemy:player;if(s.mesh.position.distanceTo(target.root.position.clone().add(new THREE.Vector3(0,1.5,0)))<1.15&&s.life>0){hit(target,22,s.owner);s.life=0}}
 shots=shots.filter(s=>{if(s.life<=0){scene.remove(s.mesh);return false}return true});
 effects.forEach(e=>{e.mesh.position.add(e.v);e.v.y-=.005;e.life--;e.mesh.scale.multiplyScalar(.975)});effects=effects.filter(e=>{if(e.life<=0){scene.remove(e.mesh);return false}return true});
