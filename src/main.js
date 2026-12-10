@@ -5,8 +5,120 @@ const roster=[
 const arenas=['Vila Oculta da Folha','Vale do Fim','Floresta da Morte','Campo da Grande Guerra','Vila da Areia','Vila da Chuva','Konoha Destruída','Esconderijo da Akatsuki'];const keys={};const stick={x:0,y:0,pointer:null};let scene,camera,renderer,clock,hero,rival,active=false,effects=[],arenaGroup,shake=0,gameMode='battle',comboCount=0,comboTimer=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.82});
 function mesh(p,g,m,pos,scale){const o=new THREE.Mesh(g,m);o.position.set(...pos);if(scale)o.scale.set(...scale);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
-function buildArena(n){if(arenaGroup)scene.remove(arenaGroup);arenaGroup=new THREE.Group();scene.add(arenaGroup);mesh(arenaGroup,new THREE.CircleGeometry(34,80),mat([0x566b49,0x7a6552,0x3f5b43,0x625d58][n]),[0,0,0]).rotation.x=-Math.PI/2;const grid=new THREE.GridHelper(68,34,0x899080,0x66705e);grid.position.y=.025;arenaGroup.add(grid);const rock=mat(n===1?0x81776e:0x58605c),leaf=mat(0x315b3d),wood=mat(0x6b4934);for(let i=0;i<24;i++){const a=i/24*Math.PI*2,r=17+i%3*2,x=Math.cos(a)*r,z=Math.sin(a)*r;if(n===2){const t=mesh(arenaGroup,new THREE.CylinderGeometry(.35,.65,5+i%4,7),wood,[x,2.5,z]);t.rotation.z=Math.sin(i)*.12;mesh(arenaGroup,new THREE.IcosahedronGeometry(2.2,1),leaf,[x,6+i%3,z],[1.3,1,.9])}else mesh(arenaGroup,new THREE.DodecahedronGeometry(2+i%3,1),rock,[x,1,z],[1.3,1.2,1]);}if(n===0)for(let i=0;i<5;i++){mesh(arenaGroup,new THREE.BoxGeometry(3,5+i%2*2,3),mat(0x9a8068),[-13+i*6,2.5,-20]);mesh(arenaGroup,new THREE.ConeGeometry(2.8,2,4),leaf,[-13+i*6,6,-20])}if(n===1)for(const s of [-1,1]){const c=mesh(arenaGroup,new THREE.CylinderGeometry(7,9,18,7),mat(0x746c67),[s*18,7,-12]);c.rotation.z=.1*s}if(n===3||n===6||n===7)for(let i=0;i<9;i++)mesh(arenaGroup,new THREE.BoxGeometry(1.2,2+i%3,1.2),mat(n===6?0x77706c:n===7?0x403c48:0x686b70),[-15+i*4,1,-16]);if(n===4)for(let i=0;i<12;i++){const b=mesh(arenaGroup,new THREE.ConeGeometry(2,5+i%3,4),mat(0xb99a6a),[-18+i*3,2.5,-17+(i%3)*5]);b.rotation.y=.4}if(n===5)for(let i=0;i<12;i++)mesh(arenaGroup,new THREE.CylinderGeometry(.4,.7,4+i%3,7),mat(0x687b83),[-18+i*3,2,-18+(i%3)*5]);arenaGroup.add(new THREE.HemisphereLight(0xc9dded,0x393327,2));const sun=new THREE.DirectionalLight(0xffe0b2,2.2);sun.position.set(-8,18,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);arenaGroup.add(sun)}
-function makeFighter(data,player){const root=new THREE.Group();scene.add(root);const body=new THREE.Group();root.add(body);const skin=mat(0xd9a77f),cloth=mat(data.coat),dark=mat(0x20242d),hair=mat(data.hair),metal=mat(0x89939a),eye=mat(0x17191e);mesh(body,new THREE.CylinderGeometry(.38,.48,.95,10),cloth,[0,1.35,0]);mesh(body,new THREE.SphereGeometry(.43,16,12),cloth,[0,1.72,0],[1,.58,.7]);mesh(body,new THREE.SphereGeometry(.31,18,14),skin,[0,2.18,0],[.86,1,.8]);mesh(body,new THREE.SphereGeometry(.34,12,8),hair,[0,2.45,-.06],[1.12,.55,1.05]);for(let i=0;i<5;i++){const sp=mesh(body,new THREE.ConeGeometry(.12,.48,5),hair,[(i-2)*.13,2.68,-.04]);sp.rotation.z=(i-2)*-.22}mesh(body,new THREE.BoxGeometry(.52,.12,.07),metal,[0,2.35,.27]);mesh(body,new THREE.BoxGeometry(.15,.035,.025),dark,[0,2.35,.315]);for(const s of [-1,1]){mesh(body,new THREE.SphereGeometry(.055,8,8),eye,[s*.15,2.23,.285]);const arm=mesh(body,new THREE.CylinderGeometry(.12,.17,.72,9),cloth,[s*.48,1.42,0]);arm.rotation.z=s*-.22;mesh(body,new THREE.SphereGeometry(.16,10,8),skin,[s*.55,1.02,.02]);const leg=mesh(body,new THREE.CylinderGeometry(.17,.13,.78,9),dark,[s*.2,.48,0]);leg.rotation.z=s*.04;mesh(body,new THREE.BoxGeometry(.25,.16,.42),dark,[s*.2,.12,.08])}mesh(body,new THREE.CylinderGeometry(.32,.4,.16,10),dark,[0,.85,0]);const scarf=mesh(body,new THREE.ConeGeometry(.22,.75,5),cloth,[player?-.5:.5,1.55,-.25]);scarf.rotation.z=player?-.9:.9;mesh(root,new THREE.CircleGeometry(.7,24),new THREE.MeshBasicMaterial({color:0x080a0c,transparent:true,opacity:.4}),[0,.035,0]).rotation.x=-Math.PI/2;return{root,body,data,hp:100,chakra:35,attack:0,stun:0,guard:false,jump:0,dodge:0,aiTimer:0,player}}
+function buildArena(n){
+ if(arenaGroup)scene.remove(arenaGroup);
+ arenaGroup=new THREE.Group();scene.add(arenaGroup);
+ const groundColors=[0x71815d,0x77756d,0x425d3f,0x656b70,0xb79a70,0x596d78,0x625e59,0x353743];
+ const ground=mesh(arenaGroup,new THREE.PlaneGeometry(76,76,1,1),mat(groundColors[n]||0x68745a),[0,-.08,0]);ground.rotation.x=-Math.PI/2;
+ const edgeMat=mat(0x343a3c),stone=mat(n===4?0xb69a72:0x777b78),darkStone=mat(0x454d50),wood=mat(0x70503a),leaf=mat(n===4?0x68734b:0x315b3d),leaf2=mat(0x52784a),roof=mat(n===0?0x9c5541:0x56504b),wall=mat(n===7?0x3d3546:0xc0aa88),water= new THREE.MeshStandardMaterial({color:0x397f9a,roughness:.24,metalness:.15});
+ const addBox=(x,y,z,w,h,d,m,rot=0)=>{const o=mesh(arenaGroup,new THREE.BoxGeometry(w,h,d),m,[x,y,z]);o.rotation.y=rot;return o};
+ const addTree=(x,z,s=1)=>{const trunk=mesh(arenaGroup,new THREE.CylinderGeometry(.22*s,.38*s,2.5*s,9),wood,[x,1.25*s,z]);trunk.rotation.z=Math.sin(x+z)*.06;for(let j=0;j<3;j++)mesh(arenaGroup,new THREE.IcosahedronGeometry((1.15-j*.12)*s,1),j%2?leaf:leaf2,[x+(j-1)*.18*s,2.6*s+j*.62*s,z],[1.05,.9,1.0]);};
+ const addHouse=(x,z,s=1,color=wall)=>{addBox(x,1.35*s,z,3.8*s,2.7*s,3*s,color);const r=mesh(arenaGroup,new THREE.ConeGeometry(2.9*s,1.55*s,4),roof,[x,3.45*s,z]);r.rotation.y=Math.PI/4;addBox(x,1.05*s,z+1.53*s,.8*s,1.8*s,.08*s,wood);for(const dx of [-1.1,1.1])addBox(x+dx*s,1.8*s,z+1.56*s,.42*s,.62*s,.1*s,wood);};
+ // Arena central fighting ground, engraved rings and boundary stones.
+ const ring=mesh(arenaGroup,new THREE.RingGeometry(7.8,8.05,72),new THREE.MeshStandardMaterial({color:0xd5c6a0,roughness:.8}),[0,.012,0]);ring.rotation.x=-Math.PI/2;
+ const inner=mesh(arenaGroup,new THREE.RingGeometry(13.8,14.02,72),new THREE.MeshStandardMaterial({color:0x41484a,roughness:.9}),[0,.01,0]);inner.rotation.x=-Math.PI/2;
+ for(let i=0;i<32;i++){const a=i/32*Math.PI*2,x=Math.cos(a)*29,z=Math.sin(a)*29;const b=mesh(arenaGroup,new THREE.BoxGeometry(1.05,1.1,1.05),edgeMat,[x,.52,z]);b.rotation.y=a;}
+ // Arena-specific landmarks and environmental silhouettes.
+ if(n===0||n===6){
+  for(let i=0;i<9;i++){const x=-24+i*6;addHouse(x,-22-(i%2)*3,.8+(i%3)*.08);if(i%2===0)addTree(x+3,-14,.8);}
+  for(let i=0;i<5;i++){const x=-17+i*8;addBox(x,2.4,20,5,4.8,4,stone);addBox(x,5.1,20,5.5,.45,4.5,roof);}
+  // Monument ridge and carved cliff silhouettes behind the village.
+  for(let i=0;i<7;i++){const x=-24+i*8;const cliff=mesh(arenaGroup,new THREE.ConeGeometry(5.5,13,5),stone,[x,6,-34]);cliff.rotation.z=(i-3)*-.045;mesh(arenaGroup,new THREE.SphereGeometry(1.7,12,8),darkStone,[x,11,-30],[1.5,.8,.5]);}
+  if(n===6){for(let i=0;i<12;i++){const x=-18+i*3.3,z=-8+(i%4)*5;const rubble=mesh(arenaGroup,new THREE.DodecahedronGeometry(1.2+(i%3)*.5,1),darkStone,[x,.65,z]);rubble.rotation.set(i*.4,i*.7,i*.2);}for(let i=0;i<5;i++)addBox(-18+i*9,.55,4+(i%2)*3,1.2,1.1,1.1,wood,i*.3);}
+ }else if(n===1){
+  for(const s of [-1,1]){const cliff=mesh(arenaGroup,new THREE.ConeGeometry(11,26,7),stone,[s*19,12,-15]);cliff.rotation.z=s*.12;const statue=mesh(arenaGroup,new THREE.CylinderGeometry(2.3,3.1,9,8),darkStone,[s*14,4,-9]);statue.rotation.z=s*.15;mesh(arenaGroup,new THREE.SphereGeometry(2.8,12,10),stone,[s*14,9,-9],[1,.85,.7]);}
+  const river=mesh(arenaGroup,new THREE.PlaneGeometry(12,54),water,[0,.015,-3]);river.rotation.x=-Math.PI/2;for(let i=0;i<6;i++)mesh(arenaGroup,new THREE.ConeGeometry(2.4,6,5),leaf,[Math.cos(i)*25,3,10-i*7]);
+ }else if(n===2){
+  for(let i=0;i<54;i++){const a=i*2.399,r=12+(i%7)*2.2;addTree(Math.cos(a)*r,Math.sin(a)*r,.75+(i%4)*.14);}
+  for(let i=0;i<12;i++){const x=-20+i*3.7,z=-24+(i%4)*12;const rock=mesh(arenaGroup,new THREE.DodecahedronGeometry(2+(i%3),1),stone,[x,1.1,z]);rock.rotation.set(i*.2,i*.4,0);}
+ }else if(n===3){
+  for(let i=0;i<14;i++){const x=-25+i*3.8,z=-22+(i%3)*5;addBox(x,1.2,z,2.8,2.4,2.4,i%2?stone:darkStone);const spear=mesh(arenaGroup,new THREE.ConeGeometry(.35,4,6),wood,[x,4,z]);spear.rotation.z=.15;}
+  for(let i=0;i<8;i++){const flag=addBox(-20+i*5,4,16,.12,7,.12,wood);mesh(arenaGroup,new THREE.PlaneGeometry(2.3,1.5),mat(i%2?0x8b3434:0x454d6b),[-19+i*5,6.1,16.1]);}
+ }else if(n===4){
+  for(let i=0;i<22;i++){const x=-24+(i%8)*6,z=-25+Math.floor(i/8)*12;const dune=mesh(arenaGroup,new THREE.SphereGeometry(5,16,10),mat(0xc4a477),[x,-1.1,z],[1.7,.28,1]);}
+  for(let i=0;i<10;i++)addHouse(-18+(i%5)*9,-19+Math.floor(i/5)*9,.72,mat(0xc6aa82));
+  for(let i=0;i<12;i++)mesh(arenaGroup,new THREE.ConeGeometry(1.1,5+i%3,5),mat(0x927d5c),[-23+i*4,2.5,23-(i%3)*5]);
+ }else if(n===5){
+  for(let i=0;i<12;i++){const x=-22+i*4,z=-22+(i%4)*11;addBox(x,3,z,2.8,6,2.8,stone);addBox(x,6.2,z,3.5,.5,3.5,roof);for(let k=0;k<2;k++)addBox(x+(k?1:-1),1.5,z+1.45,.55,2.8,.12,wood);}
+  for(let i=0;i<6;i++){const pole=mesh(arenaGroup,new THREE.CylinderGeometry(.12,.18,10,7),wood,[-20+i*8,5,17]);mesh(arenaGroup,new THREE.BoxGeometry(3.5,1.8,.08),mat(0x465a69),[-18+i*8,7,17]);}
+  const canal=mesh(arenaGroup,new THREE.PlaneGeometry(7,45),water,[0,.02,0]);canal.rotation.x=-Math.PI/2;
+ }else{
+  for(let i=0;i<9;i++){const x=-20+i*5,z=-19-(i%2)*5;addBox(x,2.5,z,4,5,4,darkStone);addBox(x,5.2,z,4.6,.55,4.6,roof);mesh(arenaGroup,new THREE.ConeGeometry(1.8,2.6,5),mat(0x4d2631),[x,7,z]);}
+  for(let i=0;i<8;i++){const pillar=mesh(arenaGroup,new THREE.CylinderGeometry(.55,.75,7,8),stone,[-22+i*6,3.5,17]);mesh(arenaGroup,new THREE.CylinderGeometry(.9,.9,.5,8),roof,[-22+i*6,7.1,17]);}
+ }
+ // Distant skyline gives the arena a horizon instead of an empty void.
+ for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=43,x=Math.cos(a)*r,z=Math.sin(a)*r;const hill=mesh(arenaGroup,new THREE.ConeGeometry(7,11+(i%4)*2,6),n===4?mat(0x9c855f):mat(0x52645d),[x,4,z]);hill.rotation.z=Math.cos(a)*.18;}
+ const hemi=new THREE.HemisphereLight(n===7?0xb4b4d8:0xd8e8ff,0x494039,n===7?1.55:1.9);arenaGroup.add(hemi);
+ const sun=new THREE.DirectionalLight(n===7?0xb7c7ff:0xffe4bd,2.35);sun.position.set(-12,24,14);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-34;sun.shadow.camera.right=34;sun.shadow.camera.top=34;sun.shadow.camera.bottom=-34;arenaGroup.add(sun);
+}
+function makeFighter(data,player){
+ const root=new THREE.Group();scene.add(root);const body=new THREE.Group();root.add(body);
+ const skin=mat(0xd9a77f),cloth=mat(data.coat),dark=mat(0x20242d),hair=mat(data.hair),metal=mat(0x9aa7ad),eye=mat(0x17191e),seam=mat(0x252a31),accent=mat(data.name.includes('Naruto')?0xe9c34d:data.name.includes('Sasuke')?0x566c9b:0xc8bba0);
+ const cloth2=mat(new THREE.Color(data.coat).multiplyScalar(.72)),skinLight=mat(0xe9bb98);
+ // Boots, shin wraps and articulated-looking legs.
+ for(const s of [-1,1]){
+  const leg=mesh(body,new THREE.CylinderGeometry(.19,.145,.78,12),cloth2,[s*.21,.55,0]);leg.rotation.z=s*.035;
+  mesh(body,new THREE.CylinderGeometry(.205,.19,.2,12),dark,[s*.21,.22,.02]);
+  for(let k=0;k<3;k++)mesh(body,new THREE.TorusGeometry(.17,.025,6,14),seam,[s*.21,.38+k*.11,0]);
+  mesh(body,new THREE.BoxGeometry(.29,.17,.48),dark,[s*.21,.105,.11]);
+  mesh(body,new THREE.BoxGeometry(.3,.09,.34),cloth,[s*.21,.18,.13]);
+ }
+ // Torso with layered jacket, collar, belt and chest details.
+ mesh(body,new THREE.CylinderGeometry(.39,.48,.93,14),cloth,[0,1.35,0]);
+ mesh(body,new THREE.SphereGeometry(.43,18,14),cloth,[0,1.72,0],[1.08,.58,.82]);
+ mesh(body,new THREE.BoxGeometry(.16,.48,.12),cloth2,[0,1.48,.39]);
+ mesh(body,new THREE.TorusGeometry(.405,.065,8,20),dark,[0,.91,0]);
+ mesh(body,new THREE.BoxGeometry(.78,.12,.12),accent,[0,.91,.43]);
+ mesh(body,new THREE.BoxGeometry(.19,.2,.1),metal,[0,.91,.51]);
+ // Shoulder guards and sleeves, with wrist guards and hands.
+ for(const s of [-1,1]){
+  const shoulder=mesh(body,new THREE.SphereGeometry(.24,12,10),cloth2,[s*.43,1.73,0],[1.1,.85,1]);
+  const arm=mesh(body,new THREE.CylinderGeometry(.145,.19,.68,12),cloth,[s*.49,1.38,0]);arm.rotation.z=s*-.2;
+  const forearm=mesh(body,new THREE.CylinderGeometry(.13,.16,.35,12),skin,[s*.55,1.0,.035]);forearm.rotation.z=s*-.2;
+  mesh(body,new THREE.TorusGeometry(.145,.045,7,16),dark,[s*.55,.91,.035]);
+  mesh(body,new THREE.SphereGeometry(.145,12,10),skinLight,[s*.58,.77,.05],[.95,.8,.8]);
+  mesh(body,new THREE.BoxGeometry(.12,.32,.06),accent,[s*.47,1.39,.17]);
+ }
+ // Neck, face, ears, jaw and nose.
+ mesh(body,new THREE.CylinderGeometry(.14,.17,.24,12),skin,[0,1.95,0]);
+ mesh(body,new THREE.SphereGeometry(.33,24,18),skin,[0,2.23,.015],[.88,1,.82]);
+ for(const s of [-1,1])mesh(body,new THREE.SphereGeometry(.075,10,8),skin,[s*.3,2.23,0],[.7,1,.55]);
+ mesh(body,new THREE.SphereGeometry(.045,8,6),skinLight,[0,2.18,.285],[.65,.65,.8]);
+ // Eyes, eyebrows and cheek marks.
+ for(const s of [-1,1]){
+  mesh(body,new THREE.SphereGeometry(.055,10,8),eye,[s*.145,2.27,.285],[1,.7,.5]);
+  mesh(body,new THREE.BoxGeometry(.14,.035,.025),hair,[s*.145,2.34,.29]).rotation.z=s*-.08;
+ }
+ if(data.name.includes('Naruto'))for(let s of [-1,1])for(let k=0;k<3;k++)mesh(body,new THREE.BoxGeometry(.13,.018,.012),dark,[s*.22,2.12-k*.055,.29]).rotation.z=s*.16;
+ // Forehead protector with cloth band and metal plate.
+ mesh(body,new THREE.BoxGeometry(.62,.13,.12),cloth2,[0,2.49,.02]);
+ mesh(body,new THREE.BoxGeometry(.36,.18,.055),metal,[0,2.49,.095]);
+ mesh(body,new THREE.BoxGeometry(.22,.025,.012),dark,[0,2.49,.128]);
+ mesh(body,new THREE.CircleGeometry(.035,12),dark,[0,2.49,.138]);
+ // Layered hair cap and sculpted spikes around the silhouette.
+ mesh(body,new THREE.SphereGeometry(.35,18,14),hair,[0,2.52,-.035],[1.08,.72,1.02]);
+ const spikeCount=data.name.includes('Naruto')?11:data.name.includes('Rock Lee')?0:9;
+ for(let i=0;i<spikeCount;i++){
+  const a=i/spikeCount*Math.PI*2,x=Math.cos(a)*.25,z=-.02+Math.sin(a)*.19;
+  const spike=mesh(body,new THREE.ConeGeometry(.115+(i%3)*.018,.42+(i%4)*.08,6),hair,[x,2.76+(i%3)*.025,z]);
+  spike.rotation.z=Math.cos(a)*.62;spike.rotation.x=Math.sin(a)*.45;
+ }
+ if(data.name.includes('Rock Lee')){mesh(body,new THREE.SphereGeometry(.36,16,12),hair,[0,2.53,-.02],[1.15,.62,1]);}
+ // Character-specific silhouette accessories.
+ if(data.name.includes('Kakashi')||data.name.includes('Itachi')||data.name.includes('Pain')){
+  const mask=mesh(body,new THREE.BoxGeometry(.53,.36,.08),cloth2,[0,2.05,.22]);mask.position.y=2.05;
+ }
+ if(data.name.includes('Itachi')||data.name.includes('Pain')){
+  const cloak=mesh(body,new THREE.CylinderGeometry(.52,.68,1.08,12,1,true),dark,[0,1.45,-.02]);cloak.material.side=THREE.DoubleSide;
+  for(let y=1.08;y<1.9;y+=.28)mesh(body,new THREE.TorusGeometry(.48,.025,6,18),mat(0xb13b35),[0,y,0]);
+ }
+ if(data.name.includes('Gaara'))mesh(body,new THREE.SphereGeometry(.38,14,12),mat(0x8a4934),[.52,1.48,-.28],[.8,1.15,.8]);
+ if(data.name.includes('Minato')){const cape=mesh(body,new THREE.ConeGeometry(.68,1.25,4),mat(0xe8e3d6),[0,1.3,-.34]);cape.rotation.x=-.18;}
+ if(data.name.includes('Hinata'))for(const s of [-1,1])mesh(body,new THREE.SphereGeometry(.065,10,8),mat(0x9a9bd5),[s*.145,2.27,.29],[1,.75,.5]);
+ // Ground shadow remains separate from the animated body.
+ mesh(root,new THREE.CircleGeometry(.72,28),new THREE.MeshBasicMaterial({color:0x080a0c,transparent:true,opacity:.32,depthWrite:false}),[0,.035,0]).rotation.x=-Math.PI/2;
+ return{root,body,data,hp:100,chakra:35,attack:0,stun:0,guard:false,jump:0,dodge:0,aiTimer:0,player};
+}
 function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x8ba1a8);scene.fog=new THREE.Fog(0x8ba1a8,35,75);camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,150);camera.position.set(0,8,15);renderer=new THREE.WebGLRenderer({canvas:$('#world'),antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;clock=new THREE.Clock();buildArena(0);addEventListener('resize',resize);fillSelectors();bindUI();animate();ui.loading.classList.add('hidden')}
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))}
 function fillSelectors(){roster.forEach((c,i)=>{const a=document.createElement('option');a.value=i;a.textContent=c.name;$('#hero').append(a);$('#rival').append(a.cloneNode(true))});$('#hero').value=0;$('#rival').value=1;arenas.forEach((a,i)=>{const o=document.createElement('option');o.value=i;o.textContent=a;$('#arena').append(o)})}
