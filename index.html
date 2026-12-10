@@ -85,7 +85,7 @@ const modelForName=n=>femaleNames.has(n)?"girl":(["Kakashi","Might Guy","Rock Le
 const roster=$("roster");
 rosterNames.forEach((n,i)=>{const b=document.createElement("button");b.className="pick"+(n===chosen?" selected":"");b.dataset.pick=n;b.textContent=n.toUpperCase();b.onclick=()=>{chosen=n;document.querySelectorAll("#roster [data-pick]").forEach(x=>x.classList.toggle("selected",x===b));$("intro").textContent="Seu ninja: "+chosen+". Agora escolha o adversário e o modo."};roster.appendChild(b)});
 const opponentRoster=$("opponentRoster");
-rosterNames.forEach(n=>{const b=document.createElement("button");b.className="pick"+(n===chosenEnemy?" selected":"");b.dataset-opponent=n;b.textContent=n.toUpperCase();b.onclick=()=>{chosenEnemy=n;opponentRoster.querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x===b));$("intro").textContent="Adversário escolhido: "+chosenEnemy};opponentRoster.appendChild(b)});
+rosterNames.forEach(n=>{const b=document.createElement("button");b.className="pick"+(n===chosenEnemy?" selected":"");b.dataset.opponent=n;b.textContent=n.toUpperCase();b.onclick=()=>{chosenEnemy=n;opponentRoster.querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x===b));$("intro").textContent="Adversário escolhido: "+chosenEnemy};opponentRoster.appendChild(b)});
 function loadNinjaModel(kind,holder){
  if(modelCache[kind]){const clone=modelCache[kind].clone(true);holder.add(clone);fitNinja(clone);return}
  glbLoader.load(ninjaModels[kind],g=>{modelCache[kind]=g.scene;const clone=g.scene.clone(true);holder.add(clone);fitNinja(clone)},undefined,e=>console.warn('Falha ao carregar modelo 3D',e));
