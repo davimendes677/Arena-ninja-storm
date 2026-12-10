@@ -17,6 +17,7 @@
 <button id="menuBtn">☰ MENU</button><div id="toast"></div><div id="hint">J ataque • K técnica • L defesa • ⇧ esquiva • C chakra</div>
 <div id="controls"><div class="pad"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="right">▶</button><button class="ctrl" data-key="forward">▲</button><button class="ctrl" data-key="back">▼</button></div><div class="acts"><button class="ctrl" data-key="jump">↟</button><button class="ctrl" data-key="guard">◉</button><button class="ctrl" data-key="dash">⇧</button><button class="ctrl" data-key="charge">C</button><button class="ctrl attack" data-key="attack">J</button><button class="ctrl skill" data-key="special">K</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 (()=> {
 const $=id=>document.getElementById(id),overlay=$('overlay'),keys={};let active=false,last=0,player,enemy,chosen='Naruto',story=true,chapter=0,shots=[],effects=[],toastTimer=0;
@@ -35,24 +36,35 @@ for(let i=0;i<28;i++){let a=i/28*Math.PI*2,r=16+(i%4)*1.5,h=3+(i%5)*.7;let b=new
 // Rochas e árvores estilizadas no limite da arena
 for(let i=0;i<10;i++){let a=i/10*Math.PI*2,x=Math.cos(a)*12,z=Math.sin(a)*12;let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,1.8,7),toon(0x654832));trunk.position.set(x,.7,z);scene.add(trunk);let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15,1),toon(i%2?0x527c63:0x3e705b));crown.position.set(x,2,z);crown.scale.y=1.25;scene.add(crown)}
 function part(parent,g,c,p){let o=new THREE.Mesh(g,toon(c));o.position.set(...p);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function fighter(name,x){let colors=palette[name]||palette.Sasuke,root=new THREE.Group();scene.add(root);root.position.set(x,0,0);let body=new THREE.Group();root.add(body);
-part(body,new THREE.CylinderGeometry(.38,.46,.95,9),colors[0],[0,1.48,0]);
-part(body,new THREE.SphereGeometry(.42,12,10),0xf0bd91,[0,2.28,0]);
-part(body,new THREE.BoxGeometry(.86,.13,.17),0x596d85,[0,2.48,.02]);
-part(body,new THREE.BoxGeometry(.26,.11,.2),0xd5dce5,[0,2.48,.13]);
-let hair=part(body,new THREE.SphereGeometry(.45,10,8),colors[2],[0,2.58,-.02]);hair.scale.set(1.08,.58,1);
-for(let i=0;i<7;i++){let spike=part(body,new THREE.ConeGeometry(.15,.48,6),colors[2],[(i-3)*.14,2.82+(i%3)*.09,-.02]);spike.rotation.z=(i-3)*-.23}
-part(body,new THREE.BoxGeometry(.72,.22,.12),colors[1],[0,1.95,.35]);
-part(body,new THREE.BoxGeometry(.82,.22,.48),colors[1],[0,1.12,0]);
-let arms=[],legs=[];for(let s of [-1,1]){let arm=new THREE.Group();arm.position.set(s*.44,1.84,0);body.add(arm);part(arm,new THREE.CylinderGeometry(.13,.17,.7,8),colors[0],[s*.04,-.3,0]);part(arm,new THREE.SphereGeometry(.16,8,7),0xf0bd91,[s*.07,-.68,.04]);arms.push(arm);
-let leg=new THREE.Group();leg.position.set(s*.21,.78,0);body.add(leg);part(leg,new THREE.CylinderGeometry(.16,.2,.72,8),0x28374c,[0,-.29,0]);part(leg,new THREE.BoxGeometry(.34,.18,.48),colors[1],[0,-.64,.12]);legs.push(leg)}
-return{name,root,body,arms,legs,hp:100,ch:35,stun:0,attack:0,attackCooldown:0,specialCooldown:0,vy:0,ground:true,face:x<0?1:-1,walk:0,guard:false,dashing:0,combo:0,comboTime:0,invuln:0}}
+const glbLoader=new THREE.GLTFLoader();
+const ninjaModels={
+ boy:'https://cdn.mint.gg/owned-artifacts/4bf315c7fee0c4f0ab4d07676dc5df8758ba4f66ce9ea734d0c23f84e4d6d930',
+ girl:'https://cdn.mint.gg/owned-artifacts/499a38d836e023f34d1f7e7eb4c7b0106ae6eea88e7f179f7b70ee0cd2662b85'
+};
+const modelCache={};
+function loadNinjaModel(kind,holder){
+ if(modelCache[kind]){const clone=modelCache[kind].clone(true);holder.add(clone);fitNinja(clone);return}
+ glbLoader.load(ninjaModels[kind],g=>{modelCache[kind]=g.scene;const clone=g.scene.clone(true);holder.add(clone);fitNinja(clone)},undefined,e=>console.warn('Falha ao carregar modelo 3D',e));
+}
+function fitNinja(model){
+ const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+ const scale=2.15/Math.max(size.y,.01);model.scale.setScalar(scale);model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide}}});
+}
+function fighter(name,x){
+ const root=new THREE.Group();scene.add(root);root.position.set(x,0,0);
+ const avatar=new THREE.Group();root.add(avatar);
+ const aura=new THREE.Mesh(new THREE.TorusGeometry(.8,.045,8,48),new THREE.MeshBasicMaterial({color:name==='Naruto'?0x35bfff: name==='Sakura'?0xff6fae:0x9a78ff,transparent:true,opacity:.0}));
+ aura.rotation.x=Math.PI/2;aura.position.y=.08;root.add(aura);
+ loadNinjaModel(name==='Sakura'?'girl':'boy',avatar);
+ return{name,root,body:avatar,arms:[],legs:[],aura,hp:100,ch:35,stun:0,attack:0,attackCooldown:0,specialCooldown:0,vy:0,ground:true,face:x<0?1:-1,walk:0,guard:false,dashing:0,combo:0,comboTime:0,invuln:0,modelReady:false};
+}
 function spawn(op){if(player)scene.remove(player.root);if(enemy)scene.remove(enemy.root);player=fighter(chosen,-4);enemy=fighter(op,4);player.root.rotation.y=Math.PI/2;enemy.root.rotation.y=-Math.PI/2;updateNames()}
 function updateNames(){$('pName').textContent=chosen.toUpperCase();$('eName').textContent=enemy.name.toUpperCase()}
 function say(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,900)}
 function burst(pos,color,n=18){for(let i=0;i<n;i++){let m=new THREE.Mesh(new THREE.IcosahedronGeometry(.07,0),new THREE.MeshBasicMaterial({color}));m.position.copy(pos);scene.add(m);effects.push({mesh:m,v:new THREE.Vector3((Math.random()-.5)*.24,Math.random()*.23,(Math.random()-.5)*.24),life:30})}}
 function hit(target,amount,attacker){if(target.invuln>0)return;if(target.guard){amount*=.18;burst(target.root.position.clone().add(new THREE.Vector3(0,1.4,0)),0x78caff,8)}else{target.hp=Math.max(0,target.hp-amount);target.stun=13;target.root.position.x+=attacker.face*.38;burst(target.root.position.clone().add(new THREE.Vector3(0,1.8,0)),0xffd46a,16)}}
-function melee(f){if(!active||f.stun||f.attackCooldown>0)return;f.attack=16;f.attackCooldown=24;f.comboTime=50;f.combo=(f.combo%4)+1;let target=f===player?enemy:player;if(f.root.position.distanceTo(target.root.position)<2.45){hit(target, f.combo===4?13:7,f);if(f.combo===4)target.root.position.x+=f.face*.5}f.arms[1].rotation.z=-1.45;f.arms[0].rotation.z=.35;say(f.combo===4?'COMBO FINAL!':'COMBO x'+f.combo)}
+function melee(f){if(!active||f.stun||f.attackCooldown>0)return;f.attack=16;f.attackCooldown=24;f.comboTime=50;f.combo=(f.combo%4)+1;let target=f===player?enemy:player;if(f.root.position.distanceTo(target.root.position)<2.45){hit(target, f.combo===4?13:7,f);if(f.combo===4)target.root.position.x+=f.face*.5}f.body.rotation.x=-.18;f.body.rotation.z=-f.face*.12;say(f.combo===4?'COMBO FINAL!':'COMBO x'+f.combo)}
 function special(f){if(!active||f.stun||f.ch<30||f.specialCooldown>0)return;f.ch-=30;f.specialCooldown=70;let color=f===player?0x35c9ff:0xb06cff;let orb=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.92}));let glow=new THREE.PointLight(color,3,5);orb.add(glow);orb.position.copy(f.root.position).add(new THREE.Vector3(f.face*.8,1.65,0));scene.add(orb);shots.push({mesh:orb,owner:f,life:100});burst(orb.position,color,22);say('TÉCNICA ESPECIAL!')}
 function dash(f){if(!active||f.stun||f.ch<8||f.dashing>0)return;f.ch-=8;f.dashing=13;f.invuln=13;f.root.position.x+=f.face*1.1;burst(f.root.position.clone().add(new THREE.Vector3(0,1,0)),0x9deaff,9)}
 function reset(){player.hp=enemy.hp=100;player.ch=enemy.ch=35;player.root.position.set(-4,0,0);enemy.root.position.set(4,0,0);player.invuln=enemy.invuln=0;shots.forEach(s=>scene.remove(s.mesh));shots=[];effects.forEach(s=>scene.remove(s.mesh));effects=[];active=true;overlay.style.display='none';say('LUTEM!')}
@@ -61,11 +73,11 @@ function beginFree(){story=false;spawn('Sasuke');$('chapterText').textContent='B
 function menu(){active=false;overlay.style.display='grid';$('intro').textContent='Escolha seu ninja e entre em uma batalha 3D com combos, chakra, técnicas especiais, defesa e esquiva.';$('storyBtn').textContent='MODO HISTÓRIA';$('storyBtn').onclick=beginStory;$('freeBtn').onclick=beginFree}
 $('storyBtn').onclick=beginStory;$('freeBtn').onclick=beginFree;$('menuBtn').onclick=menu;
 document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{chosen=b.dataset.pick;document.querySelectorAll('[data-pick]').forEach(x=>x.classList.toggle('selected',x===b));$('intro').textContent='Personagem selecionado: '+chosen+'. Escolha um modo para começar.'});
-function updateF(f,foe,isPlayer,dt){f.ch=Math.min(100,f.ch+(keys.charge&&isPlayer?.23:.035));if(f.stun>0)f.stun--;if(f.attackCooldown>0)f.attackCooldown--;if(f.specialCooldown>0)f.specialCooldown--;if(f.invuln>0)f.invuln--;if(f.attack>0){f.attack--;if(!f.attack){f.arms.forEach(a=>a.rotation.z=0)}}if(f.dashing>0)f.dashing--;f.guard=isPlayer&&keys.guard&&f.stun===0;
+function updateF(f,foe,isPlayer,dt){f.ch=Math.min(100,f.ch+(keys.charge&&isPlayer?.23:.035));if(f.stun>0)f.stun--;if(f.attackCooldown>0)f.attackCooldown--;if(f.specialCooldown>0)f.specialCooldown--;if(f.invuln>0)f.invuln--;if(f.attack>0){f.attack--;if(!f.attack){f.body.rotation.x=0;f.body.rotation.z=0}}if(f.dashing>0)f.dashing--;f.guard=isPlayer&&keys.guard&&f.stun===0;
 let dx=0,dz=0;if(isPlayer){dx=(keys.right?1:0)-(keys.left?1:0);dz=(keys.back?1:0)-(keys.forward?1:0);if(keys.attack)melee(f);if(keys.special)special(f);if(keys.dash)dash(f);if(keys.jump&&f.ground){f.vy=.24;f.ground=false}}else{let vx=foe.root.position.x-f.root.position.x,vz=foe.root.position.z-f.root.position.z,d=Math.hypot(vx,vz);if(d>2.15){dx=Math.sign(vx);dz=Math.sign(vz)*.35}else if(Math.random()<.035)melee(f);if(d>4.5&&Math.random()<.012&&f.ch>30)special(f);f.guard=d<2&&Math.random()<.025}
 if(f.guard){dx*=.15;dz*=.15}if(f.stun){dx=0;dz=0}let len=Math.hypot(dx,dz);if(len){dx/=Math.max(1,len);dz/=Math.max(1,len);let speed=f.dashing?13: f.guard?1.2:5.2;f.root.position.x+=dx*speed*dt;f.root.position.z+=dz*speed*.8*dt;f.face=dx||f.face;f.walk+=dt*11}
 f.root.position.x=THREE.MathUtils.clamp(f.root.position.x,-8,8);f.root.position.z=THREE.MathUtils.clamp(f.root.position.z,-6.5,6.5);f.root.position.y+=f.vy;if(!f.ground||f.vy){f.vy-=.012;if(f.root.position.y<=0){f.root.position.y=0;f.vy=0;f.ground=true}}
-f.body.rotation.y=f.face>0?0:Math.PI;f.body.position.y=Math.abs(Math.sin(f.walk))*.055;f.legs[0].rotation.x=Math.sin(f.walk)*.58;f.legs[1].rotation.x=-Math.sin(f.walk)*.58;f.arms[0].rotation.x=-Math.sin(f.walk)*.32;if(f.guard)f.arms[0].rotation.z=-.9}
+f.body.rotation.y=f.face>0?Math.PI/2:-Math.PI/2;f.body.position.y=Math.abs(Math.sin(f.walk))*.055;f.legs[0].rotation.x=Math.sin(f.walk)*.58;f.legs[1].rotation.x=-Math.sin(f.walk)*.58;f.body.rotation.x=f.guard?-.22:Math.sin(f.walk)*.035;if(f.guard)f.body.rotation.z=-f.face*.08;f.aura.material.opacity=f.ch>70?.14:0}
 function finish(){active=false;let won=player.hp>0;$('intro').textContent=won?'Você venceu a batalha!':'Você foi derrotado. Prepare-se e tente novamente.';$('storyBtn').textContent=won&&story&&chapter<chapters.length-1?'PRÓXIMO CAPÍTULO':'RECOMEÇAR';$('storyBtn').onclick=()=>{if(won&&story&&chapter<chapters.length-1){chapter++;spawn(chapters[chapter][0]);$('chapterText').textContent='HISTÓRIA: '+chapters[chapter][1];reset()}else if(story)beginStory();else beginFree()};$('freeBtn').textContent='BATALHA LIVRE';$('freeBtn').onclick=beginFree;overlay.style.display='grid';say(won?'VITÓRIA!':'DERROTA')}
 function loop(t){requestAnimationFrame(loop);let dt=Math.min((t-last||16)/1000,.04);last=t;if(active){updateF(player,enemy,true,dt);updateF(enemy,player,false,dt);
 for(let s of shots){s.mesh.position.x+=s.owner.face*dt*14;s.life--;let target=s.owner===player?enemy:player;if(s.mesh.position.distanceTo(target.root.position.clone().add(new THREE.Vector3(0,1.5,0)))<1.15&&s.life>0){hit(target,22,s.owner);s.life=0}}
