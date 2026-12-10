@@ -17,9 +17,12 @@
 <button id="menuBtn">☰ MENU</button><div id="toast"></div><div id="hint">J ataque • K técnica • L defesa • ⇧ esquiva • C chakra</div>
 <div id="controls"><div class="pad"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="right">▶</button><button class="ctrl" data-key="forward">▲</button><button class="ctrl" data-key="back">▼</button></div><div class="acts"><button class="ctrl" data-key="jump">↟</button><button class="ctrl" data-key="guard">◉</button><button class="ctrl" data-key="dash">⇧</button><button class="ctrl" data-key="charge">C</button><button class="ctrl attack" data-key="attack">J</button><button class="ctrl skill" data-key="special">K</button></div></div>
 
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
 <script type="module">
-import * as THREE_NS from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import * as THREE_NS from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const THREE={...THREE_NS,GLTFLoader};
 (()=> {
 const $=id=>document.getElementById(id),overlay=$('overlay'),keys={};let active=false,last=0,player,enemy,chosen='Naruto',story=true,chapter=0,shots=[],effects=[],toastTimer=0;
