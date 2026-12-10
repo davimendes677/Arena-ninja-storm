@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Arena Ninja Storm</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090d18;color:#fff;font-family:system-ui,Arial;touch-action:none}
+#game{display:block;width:100vw;height:100dvh;background:#111}
+#hud{position:fixed;inset:12px 12px auto;display:flex;gap:12px;align-items:center;pointer-events:none}
+.panel{flex:1;max-width:44%;background:#101827d9;border:1px solid #ffffff30;border-radius:10px;padding:8px}
+.name{font-weight:900;font-size:13px;letter-spacing:1px}.bar{height:12px;background:#303849;border-radius:8px;overflow:hidden;margin-top:5px}.hp{height:100%;background:linear-gradient(90deg,#ffb02e,#ed3c37);width:100%}.chakra{height:5px;background:#34405b;margin-top:4px;border-radius:5px;overflow:hidden}.chakra i{display:block;height:100%;width:40%;background:#35baff}
+#center{font-weight:900;text-shadow:0 2px 5px #000;font-size:13px}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#050914d9;z-index:4;padding:20px}
+.card{width:min(440px,95vw);background:linear-gradient(145deg,#1d2940,#101522);border:1px solid #8aa4ce55;border-radius:18px;padding:24px;text-align:center;box-shadow:0 20px 70px #0009}
+h1{margin:0 0 6px;font-size:clamp(28px,7vw,42px);color:#ffb12b;text-shadow:0 3px #8d321c}.sub{color:#c4d0e3;font-size:14px;line-height:1.5}
+button{border:0;border-radius:12px;padding:13px 18px;background:#ed8b22;color:#16100a;font-weight:900;font-size:15px;margin:7px;cursor:pointer}
+#controls{position:fixed;inset:auto 0 14px;display:flex;justify-content:space-between;padding:0 16px;pointer-events:none}
+.pad,.acts{display:flex;gap:9px;align-items:end;pointer-events:auto}
+.ctrl{width:58px;height:58px;border-radius:50%;background:#17243dcc;border:1px solid #ffffff55;color:white;font-weight:900;font-size:18px;touch-action:none;user-select:none}
+.ctrl.big{background:#b84c24dd}.ctrl:active{transform:scale(.94);background:#e18b32}
+#hint{position:fixed;bottom:88px;left:0;right:0;text-align:center;color:#ffffff9c;font-size:11px;pointer-events:none}
+@media(min-width:800px){#controls{opacity:.65}.ctrl{width:64px;height:64px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+ <div class="panel"><div class="name">NARUTO UZUMAKI</div><div class="bar"><div id="pHp" class="hp"></div></div><div class="chakra"><i id="pCh"></i></div></div>
+ <div id="center">VS</div>
+ <div class="panel"><div class="name" style="text-align:right">SASUKE UCHIHA</div><div class="bar"><div id="eHp" class="hp"></div></div><div class="chakra"><i id="eCh"></i></div></div>
+</div>
+<div id="overlay"><div class="card"><h1>ARENA NINJA STORM</h1><div class="sub">Batalha ninja 1 contra 1. Entre na arena, acerte combos e use técnicas de chakra.</div><p class="sub">Escolha seu estilo de combate</p><button id="start">COMEÇAR BATALHA</button><p class="sub">Movimento: A/D ou setas · Pular: W · Ataque: J · Especial: K</p></div></div>
+<div id="hint">Toque nos controles para lutar</div>
+<div id="controls"><div class="pad"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="right">▶</button><button class="ctrl" data-key="jump">▲</button></div><div class="acts"><button class="ctrl big" data-key="attack">J</button><button class="ctrl big" data-key="special">K</button></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');let W,H,dpr;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+const keys={};let running=false,frame=0,shake=0,particles=[],projectiles=[];
+const floor=()=>H*.79;
+function fighter(x,color,accent,name,face){return{x,y:floor(),vx:0,vy:0,hp:100,ch:35,color,accent,name,face,ground:true,attack:0,special:0,stun:0,flash:0,walk:0}}
+let p=fighter(W*.28,'#f18b27','#244c9a','Naruto',1),e=fighter(W*.72,'#202b42','#7c48a8','Sasuke',-1);
+function reset(){p=fighter(W*.28,'#f18b27','#244c9a','Naruto',1);e=fighter(W*.72,'#202b42','#7c48a8','Sasuke',-1);particles=[];projectiles=[];running=true;document.getElementById('overlay').style.display='none'}
+document.getElementById('start').onclick=reset;
+function burst(x,y,color,n=12){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*8,vy:(Math.random()-.8)*7,life:25+Math.random()*15,color})}
+function hit(a,b,dmg){if(Math.abs(a.x-b.x)<75&&Math.abs(a.y-b.y)<65){b.hp=Math.max(0,b.hp-dmg);b.stun=13;b.vx=a.face*7;shake=7;burst(b.x,b.y-65,'#ffd36a',15)}}
+function act(a,type){if(!running||a.stun>0)return;if(type==='attack'&&a.attack<=0){a.attack=17;hit(a,a===p?e:p,7)}if(type==='special'&&a.ch>=25&&a.special<=0){a.ch-=25;a.special=34;projectiles.push({x:a.x+a.face*35,y:a.y-72,vx:a.face*9,life:55,owner:a,color:a===p?'#43bfff':'#b77aff'});burst(a.x,a.y-70,a===p?'#43bfff':'#b77aff',18)}}
+function update(a,enemy,isPlayer){if(a.stun>0)a.stun--;if(a.attack>0)a.attack--;if(a.special>0)a.special--;if(a.flash>0)a.flash--;a.ch=Math.min(100,a.ch+.035);
+if(isPlayer){let dir=(keys.right?1:0)-(keys.left?1:0);a.vx=dir*4.4;if(dir)a.face=dir;if(keys.jump&&a.ground){a.vy=-12;a.ground=false}if(keys.attack)act(a,'attack');if(keys.special)act(a,'special')}
+else{let dx=enemy.x-a.x;a.face=dx>0?1:-1;if(Math.abs(dx)>85)a.vx=a.face*2.35;else{a.vx*=.6;if(Math.random()<.025)act(a,'attack');if(Math.random()<.006&&a.ch>=25)act(a,'special')}if(Math.abs(dx)>210&&a.ground&&Math.random()<.008){a.vy=-10;a.ground=false}}
+if(a.stun>0)a.vx*=.92;a.x+=a.vx;a.vx*=.83;a.vy+=.58;a.y+=a.vy;if(a.y>=floor()){a.y=floor();a.vy=0;a.ground=true}a.x=Math.max(35,Math.min(W-35,a.x));a.walk+=Math.abs(a.vx)*.12}
+function drawF(a){ctx.save();ctx.translate(a.x,a.y);ctx.scale(a.face,1);let bob=a.ground?Math.sin(a.walk)*2:0;ctx.translate(0,bob);
+ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(0,3,31,8,0,0,Math.PI*2);ctx.fill();
+// legs
+ctx.strokeStyle='#18243b';ctx.lineWidth=12;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-9,-35);ctx.lineTo(-13,-8);ctx.moveTo(9,-35);ctx.lineTo(14,-8);ctx.stroke();
+ctx.fillStyle=a.accent;ctx.fillRect(-24,-12,19,7);ctx.fillRect(7,-12,19,7);
+// torso and arms
+ctx.fillStyle=a.color;ctx.beginPath();ctx.roundRect(-20,-79,40,47,10);ctx.fill();
+ctx.strokeStyle=a.color;ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(-16,-68);ctx.lineTo(-27,-45);ctx.moveTo(16,-68);ctx.lineTo(25,-48);ctx.stroke();
+// head
+ctx.fillStyle='#f0bd91';ctx.beginPath();ctx.arc(0,-96,18,0,Math.PI*2);ctx.fill();
+// hair
+ctx.fillStyle=a.name==='Naruto'?'#f3b52e':'#171b2b';ctx.beginPath();ctx.moveTo(-18,-99);ctx.lineTo(-19,-119);ctx.lineTo(-7,-111);ctx.lineTo(0,-124);ctx.lineTo(8,-111);ctx.lineTo(20,-119);ctx.lineTo(17,-93);ctx.closePath();ctx.fill();
+// headband
+ctx.fillStyle='#64758b';ctx.fillRect(-17,-105,34,6);ctx.fillStyle='#d5dce8';ctx.fillRect(-3,-105,7,6);
+ctx.fillStyle='#1a2030';ctx.fillRect(5,-98,4,3);
+if(a.attack>0){ctx.strokeStyle='#fff1a6';ctx.lineWidth=5;ctx.beginPath();ctx.arc(30,-59,25,-1.2,.7);ctx.stroke()}
+if(a.special>0){ctx.strokeStyle=a.name==='Naruto'?'#48caff':'#bb8aff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,-66,43,0,Math.PI*2);ctx.stroke()}
+ctx.restore()}
+function draw(){ctx.clearRect(0,0,W,H);let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#182b49');g.addColorStop(.65,'#59657a');g.addColorStop(1,'#242d3a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+// moon and village
+ctx.fillStyle='#ffe5a5';ctx.beginPath();ctx.arc(W*.78,H*.19,35,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#182238';for(let i=0;i<12;i++){let x=i*W/10-20,h=H*(.12+(i%4)*.045);ctx.fillRect(x,floor()-h,55,h);for(let j=0;j<3;j++)ctx.fillRect(x+10+j*14,floor()-h+15,5,8)}
+ctx.fillStyle='#323e50';ctx.fillRect(0,floor(),W,H-floor());ctx.strokeStyle='#8995a5';ctx.globalAlpha=.3;for(let i=0;i<W;i+=55){ctx.beginPath();ctx.moveTo(i,floor());ctx.lineTo(i-35,H);ctx.stroke()}ctx.globalAlpha=1;
+if(shake>0){ctx.save();ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.8}
+drawF(p);drawF(e);
+for(let q of projectiles){ctx.shadowBlur=22;ctx.shadowColor=q.color;ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,14,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}
+for(let q of particles){ctx.globalAlpha=Math.max(0,q.life/35);ctx.fillStyle=q.color;ctx.fillRect(q.x,q.y,4,4)}ctx.globalAlpha=1;
+if(shake>0)ctx.restore();
+document.getElementById('pHp').style.width=p.hp+'%';document.getElementById('eHp').style.width=e.hp+'%';document.getElementById('pCh').style.width=p.ch+'%';document.getElementById('eCh').style.width=e.ch+'%';
+}
+function loop(){frame++;if(running){update(p,e,true);update(e,p,false);for(let q of projectiles){q.x+=q.vx;q.life--;let target=q.owner===p?e:p;if(Math.abs(q.x-target.x)<24&&Math.abs(q.y-(target.y-70))<40&&q.life>0){target.hp=Math.max(0,target.hp-18);target.stun=20;burst(target.x,target.y-70,q.color,20);q.life=0;shake=10}}projectiles=projectiles.filter(q=>q.life>0);for(let q of particles){q.x+=q.vx;q.y+=q.vy;q.vy+=.18;q.life--}particles=particles.filter(q=>q.life>0);
+if(p.hp<=0||e.hp<=0){running=false;setTimeout(()=>{document.querySelector('#overlay h1').textContent=p.hp>0?'VITÓRIA NINJA!':'DERROTA';document.querySelector('#overlay .sub').textContent=p.hp>0?'Você dominou a arena. A próxima batalha espera.':'Sasuke venceu desta vez. Volte para a arena!';document.getElementById('start').textContent='JOGAR NOVAMENTE';document.getElementById('overlay').style.display='grid'},500)}}
+draw();requestAnimationFrame(loop)}loop();
+addEventListener('keydown',ev=>{let k=ev.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' '].includes(k))ev.preventDefault();keys[k==='arrowleft'?'left':k==='arrowright'?'right':k==='arrowup'?'jump':k==='j'?'attack':k==='k'?'special':k]=true});
+addEventListener('keyup',ev=>{let k=ev.key.toLowerCase();keys[k==='arrowleft'?'left':k==='arrowright'?'right':k==='arrowup'?'jump':k==='j'?'attack':k==='k'?'special':k]=false});
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true},off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+})();
+</script></body></html>
