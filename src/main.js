@@ -9,7 +9,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mat=c=>new THREE.MeshStandardMate
 const gltfLoader=new GLTFLoader();
 const modelCache=new Map(),arenaCache=new Map();
 const arenaFiles=['vila-da-folha','vale-do-fim','floresta-da-morte','campo-da-grande-guerra','vila-da-areia','vila-da-chuva','konoha-destruida','esconderijo-akatsuki'];
-function assetSlug(name){return name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+function assetSlug(name){return name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 function cachedGLTF(url,cache){if(!cache.has(url))cache.set(url,gltfLoader.loadAsync(url).catch(err=>{cache.delete(url);throw err}));return cache.get(url);}
 function normalizeImportedModel(model,targetHeight=2.85){
  model.updateMatrixWorld(true);let box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
