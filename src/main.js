@@ -37,7 +37,7 @@ function loadExternalFighter(fighter){
    fighter.modelActions.fallback=fighter.mixer.clipAction(gltf.animations[0]);
    (fighter.modelActions.idle||fighter.modelActions.fallback).play();
   }
- }).catch(()=>{fighter.externalModel=null;});
+ }).catch(error=>{fighter.externalModel=null;console.warn('[Arena Ninja Storm] Modelo GLB indisponível:',url,error);});
 }
 function loadExternalArena(index,targetGroup){
  const url='./assets/arenas/'+arenaFiles[index]+'.glb';
@@ -52,7 +52,7 @@ function loadExternalArena(index,targetGroup){
   targetGroup.clear();targetGroup.add(model);
   targetGroup.add(new THREE.HemisphereLight(0xdceaff,0x51483d,1.8));
   const sun=new THREE.DirectionalLight(0xffe4bd,2.1);sun.position.set(-12,28,16);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);targetGroup.add(sun);
- }).catch(()=>{/* Mantém a arena procedural existente como fallback. */});
+ }).catch(error=>{console.warn('[Arena Ninja Storm] Arena GLB indisponível; mantendo cenário procedural:',url,error);});
 }
 
 function mesh(p,g,m,pos,scale){const o=new THREE.Mesh(g,m);o.position.set(...pos);if(scale)o.scale.set(...scale);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
