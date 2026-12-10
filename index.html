@@ -40,7 +40,7 @@ const arenas=[
 let selectedArena=0;
 function addArenaMesh(g,material,x,y,z,rx=0,ry=0,rz=0){const m=new THREE.Mesh(g,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=false;m.receiveShadow=false;arenaRoot.add(m);return m}
 function buildArena(index){
- while(arenaRoot.children.length){const o=arenaRoot.children.pop();o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose()}})}
+ while(arenaRoot.children.length){const o=arenaRoot.children[0];arenaRoot.remove(o);o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose()}})}
  const a=arenas[index];scene.background.setHex(a.sky);scene.fog.color.setHex(a.fog);
  const floorMat=standard(a.floor),stone=toon(a.accent),dark=toon(0x344454);
  addArenaMesh(new THREE.CircleGeometry(48,48),floorMat,0,-.48,0,-Math.PI/2);
@@ -69,7 +69,11 @@ function part(parent,g,c,p){let o=new THREE.Mesh(g,toon(c));o.position.set(...p)
 const glbLoader=new THREE.GLTFLoader();
 const ninjaModels={
  boy:'https://cdn.mint.gg/owned-artifacts/4bf315c7fee0c4f0ab4d07676dc5df8758ba4f66ce9ea734d0c23f84e4d6d930',
- girl:'https://cdn.mint.gg/owned-artifacts/499a38d836e023f34d1f7e7eb4c7b0106ae6eea88e7f179f7b70ee0cd2662b85'
+ girl:'https://cdn.mint.gg/owned-artifacts/499a38d836e023f34d1f7e7eb4c7b0106ae6eea88e7f179f7b70ee0cd2662b85',
+ sasuke:'https://cdn.mint.gg/owned-artifacts/9f4f6ac9d65dce5ee598e54e3d8364eeed8f5d56ed6a0ba14b0cf7d60bca0ce1',
+ kakashi:'https://cdn.mint.gg/owned-artifacts/627e7ea17f3504a43a90953235c0eba6da437fd60d22bf1e62778d5dacc5e5c2',
+ gaara:'https://cdn.mint.gg/owned-artifacts/aa80f3f5c8fe9f469ed67b9c0a8ebfa15f6835aa55bb211128bf19730c05480a',
+ itachi:'https://cdn.mint.gg/owned-artifacts/9f4f6ac9d65dce5ee598e54e3d8364eeed8f5d56ed6a0ba14b0cf7d60bca0ce1'
 };
 const modelCache={};
 function loadNinjaModel(kind,holder){
@@ -86,7 +90,7 @@ function fighter(name,x){
  const avatar=new THREE.Group();root.add(avatar);
  const aura=new THREE.Mesh(new THREE.TorusGeometry(.8,.045,8,48),new THREE.MeshBasicMaterial({color:name==='Naruto'?0x35bfff: name==='Sakura'?0xff6fae:0x9a78ff,transparent:true,opacity:.0}));
  aura.rotation.x=Math.PI/2;aura.position.y=.08;root.add(aura);
- loadNinjaModel(name==='Sakura'?'girl':'boy',avatar);
+ const modelKey=({Naruto:'boy',Sakura:'girl',Sasuke:'sasuke',Kakashi:'kakashi',Gaara:'gaara',Itachi:'itachi'})[name]||'boy';loadNinjaModel(modelKey,avatar);
  return{name,root,body:avatar,arms:[],legs:[],aura,hp:100,ch:35,stun:0,attack:0,attackCooldown:0,specialCooldown:0,vy:0,ground:true,face:x<0?1:-1,walk:0,guard:false,dashing:0,combo:0,comboTime:0,invuln:0,modelReady:false};
 }
 function spawn(op){if(player)scene.remove(player.root);if(enemy)scene.remove(enemy.root);player=fighter(chosen,-4);enemy=fighter(op,4);player.root.rotation.y=Math.PI/2;enemy.root.rotation.y=-Math.PI/2;updateNames()}
