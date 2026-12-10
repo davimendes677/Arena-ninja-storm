@@ -51,7 +51,7 @@ function loadExternalArena(index,targetGroup){
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   targetGroup.clear();targetGroup.add(model);
   targetGroup.add(new THREE.HemisphereLight(0xdceaff,0x51483d,1.8));
-  const sun=new THREE.DirectionalLight(0xffe4bd,2.1);sun.position.set(-12,28,16);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);targetGroup.add(sun);
+  const sun=new THREE.DirectionalLight(0xffe4bd,2.1);sun.position.set(-12,28,16);sun.castShadow=true;const shadowSize={low:512,medium:768,high:1536,ultra:2048}[graphicsQuality]||1536;sun.shadow.mapSize.set(shadowSize,shadowSize);targetGroup.add(sun);
  }).catch(error=>{console.warn('[Arena Ninja Storm] Arena GLB indisponível; mantendo cenário procedural:',url,error);});
 }
 
@@ -137,7 +137,7 @@ function buildArena(n){
  for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=43,x=Math.cos(a)*r,z=Math.sin(a)*r;const hill=mesh(arenaGroup,new THREE.ConeGeometry(7,11+(i%4)*2,6),n===4?mat(0x9c855f):mat(0x52645d),[x,4,z]);hill.rotation.z=Math.cos(a)*.18;}
  const hemi=new THREE.HemisphereLight(n===7?0xb4b4d8:0xd8e8ff,0x494039,n===7?1.55:1.9);arenaGroup.add(hemi);
  const sun=new THREE.DirectionalLight(n===7?0xb7c7ff:0xffe4bd,2.35);sun.position.set(-12,24,14);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-34;sun.shadow.camera.right=34;sun.shadow.camera.top=34;sun.shadow.camera.bottom=-34;arenaGroup.add(sun);
- loadExternalArena(n,arenaGroup);
+ loadExternalArena(n,arenaGroup);applyGraphicsQuality(graphicsQuality);
 }
 function makeFighter(data,player){
  const root=new THREE.Group();scene.add(root);const body=new THREE.Group();root.add(body);
