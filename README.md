@@ -1,53 +1,41 @@
-# Naruto Ultimate Ninja Storm 3D
+# Arena Ninja Storm
 
-Projeto de jogo de luta 3D para navegador, usando HTML, CSS, JavaScript e Three.js.
+Projeto fan-made de luta 3D para navegador, construído com Three.js. A direção de jogo toma como referência a apresentação de batalhas da série Ultimate Ninja STORM, sem copiar arquivos proprietários.
 
-## Estado do projeto
+## Estado real desta versão
 
-A base existente foi mantida e está evoluindo em etapas. Esta etapa reforça o combate inspirado em Storm:
+- Cena 3D com arena, iluminação, sombras, atmosfera e câmera dinâmica.
+- Interface inicial, seleção inicial de Naruto/Sasuke, seleção de modos e configurações.
+- Carregador de personagens GLB com esqueleto e animações via GLTFLoader, AnimationMixer e SkeletonUtils.
+- Controles de teclado e interface mobile.
+- Sistema inicial de vida, chakra, combo, ataque, jutsu e técnica suprema.
+- **Modelos de personagens Naruto/Sasuke ainda precisam ser adicionados** em `assets/models/characters/`. Sem esses arquivos, o jogo não cria bonecos de cubos ou formas geométricas: mostra um aviso de asset ausente.
 
-- Chakra Dash com consumo contínuo de chakra e aproximação do adversário.
-- Jutsu de substituição com teleportação, tronco de madeira e efeito de fumaça.
-- Projéteis e efeitos visuais diferentes para Naruto, Sasuke, Sakura, Kakashi, Gaara, Rock Lee, Itachi e Pain.
-- Carregador GLB mais rigoroso: um modelo externo só substitui o personagem provisório quando contém malha esquelética (SkinnedMesh) e animações.
-- Controles de toque continuam disponíveis.
+## Executar
 
-## Referências de mecânica e visual
+Abra o projeto por um servidor web ou GitHub Pages. O Three.js é carregado por CDN, então é necessária conexão com a internet.
 
-Consulte [docs/REFERENCIAS.md](docs/REFERENCIAS.md) para manuais, páginas oficiais e guia de gameplay.
+## Arquivos GLB necessários
 
-## Modelos 3D necessários
-
-O projeto ainda não contém modelos de personagens profissionais em GLB. Para obter o visual anime 3D de qualidade Storm, adicione modelos originais ou licenciados com esqueleto humanoide, malha skinned, animações e materiais preparados para cel-shading. O carregador procura assets/models/<nome-do-personagem>.glb. Veja [assets/models/README.md](assets/models/README.md).
-
-As arenas externas podem ser colocadas em assets/arenas/. Veja [assets/arenas/README.md](assets/arenas/README.md).
-
-**Importante:** não há modelos GLB profissionais incluídos nesta versão. Sem esses arquivos, o jogo mantém o rig procedural provisório e não deve ser descrito como tendo personagens equivalentes aos modelos de Storm 4. Não use modelos, texturas, animações ou áudio extraídos dos jogos comerciais sem autorização.
+Veja [docs/ASSETS.md](docs/ASSETS.md). Os modelos precisam ter malha skinned, esqueleto humanoide e animações nomeadas. Use apenas modelos próprios ou com licença que permita o uso e a redistribuição no projeto.
 
 ## Controles
 
 - WASD: movimentar
 - J: ataque
-- F: golpe pesado
-- R: shuriken
 - K: jutsu
 - L: técnica suprema
-- U: defesa
-- Q: substituição
-- I: carregar chakra
-- Espaço: salto
-- Shift: Chakra Dash
+- Shift: carregar chakra
+- Mobile: analógico virtual e botões na tela
 
-No Android, use o analógico e os botões na tela.
+## Limitações transparentes
 
-## Executar
+Esta é a primeira reconstrução da fundação jogável, não um jogo AAA concluído. Não há ainda modelos oficiais/licenciados dos personagens, animações cinematográficas exclusivas, modo história completo, suporte de equipe, destruição avançada ou testes em uma variedade de aparelhos. A qualidade final depende especialmente da integração de modelos e animações profissionais. Three.js pode apresentar um jogo 3D no navegador, mas não substitui automaticamente a pipeline de produção de um título de console.
 
-Abra por um servidor estático ou publique a raiz do repositório com GitHub Pages. Three.js é carregado por CDN, portanto é necessária conexão com a internet.
+## Referências de direção
 
-## Próximas etapas
+- [Bandai Namco: Naruto Shippuden Ultimate Ninja Storm 4](https://www.bandainamcoent.com/games/naruto-shippuden-ultimate-ninja-storm-4)
+- [Bandai Namco: Naruto x Boruto Ultimate Ninja Storm Connections](https://www.bandainamcoent.com/pt_br/games/naruto-x-boruto-ultimate-ninja-storm-connections)
+- [Trailer de sistema de jogo de Storm Connections, Bandai Namco Brasil](https://www.youtube.com/watch?v=Xc-0hjTS8F0)
 
-1. Integrar modelos 3D licenciados com rig e animações profissionais.
-2. Implementar combos encadeados e jutsus individuais com animações dedicadas.
-3. Completar suporte, troca de líder e despertar.
-4. Criar modos História, Sobrevivência e Torneio com progressão real.
-5. Fazer testes de navegador Android, colisões, câmera e desempenho.
+O projeto é não oficial e não é afiliado à Bandai Namco, CyberConnect2 ou aos titulares de Naruto.

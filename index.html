@@ -1,8 +1,65 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#11131a"><title>Naruto Ultimate Ninja Storm 3D</title><link rel="stylesheet" href="./styles.css"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head>
-<body><div id="game"><canvas id="world"></canvas>
-<section id="menu" class="screen"><div class="brand"><span>ARENA</span><strong>NINJA STORM</strong><small>ULTIMATE NINJA EXPERIENCE</small></div><div class="menu-panel"><p class="eyebrow">ULTIMATE NINJA ADVENTURE</p><h1>O caminho<br>do <em>shinobi.</em></h1><button data-mode="story" class="primary">AVENTURA SUPREMA <b>›</b></button><button data-mode="battle">BATALHA LIVRE <b>›</b></button><button data-mode="training">TREINAMENTO <b>›</b></button><button data-mode="survival">SOBREVIVÊNCIA <b>›</b></button><button data-mode="tournament">TORNEIO <b>›</b></button><div class="menu-foot">PROTÓTIPO DE COMBATE 3D · VERSÃO 0.2</div></div><div class="menu-side"><span>忍</span><p>O próximo capítulo<br>começa na arena.</p></div></section>
-<section id="setup" class="screen hidden"><div class="setup-head"><button id="backMenu" class="back">‹ VOLTAR</button><span>CONFIGURAÇÃO DA LUTA</span></div><h2>Monte seu confronto</h2><div class="setup-grid"><label>SEU NINJA<select id="hero"></select></label><label>ADVERSÁRIO<select id="rival"></select></label><label>ARENA<select id="arena"></select></label><label>DIFICULDADE<select id="difficulty"><option value="easy">FÁCIL</option><option value="normal" selected>NORMAL</option><option value="hard">DIFÍCIL</option></select></label><label>GRÁFICOS<select id="quality"><option value="low">BAIXO</option><option value="medium">MÉDIO</option><option value="high" selected>ALTO</option><option value="ultra">ULTRA</option></select></label></div><div id="fighterPreview" class="preview">DOIS SHINOBIS. UMA ARENA.</div><button id="start" class="primary start">INICIAR COMBATE <b>›</b></button></section>
-<div id="hud" class="hidden"><div class="fighter-hud left"><div class="fighter-name" id="heroName">NARUTO</div><div class="bar"><i id="heroHp"></i></div><div class="chakra"><i id="heroChakra"></i></div></div><div class="round">ROUND <b>01</b><span>VS</span></div><div class="fighter-hud right"><div class="fighter-name" id="rivalName">SASUKE</div><div class="bar"><i id="rivalHp"></i></div><div class="chakra"><i id="rivalChakra"></i></div></div><div id="message"></div><div id="comboDisplay" aria-live="polite"></div><div id="supportDisplay">SUPORTE 100%</div><button id="exitFight" class="exit">SAIR</button><div class="controls-help">WASD mover · J combo · F pesado · R shuriken · K jutsu · L ultimate · E suporte · U defesa · Q substituição · I chakra · ESPAÇO pular · SHIFT dash</div></div>
-<div id="touch" class="hidden"><div class="pad"><div id="joystick" class="joystick" aria-label="Analógico virtual"><div class="stick-ring"><div id="stickKnob" class="stick-knob"></div></div><span>MOVER</span></div></div><div class="actions"><button data-key="j">ATK</button><button data-key="f">PES</button><button data-key="k">JUTSU</button><button data-key="l">ULT</button><button data-key="u">DEF</button><button data-key="q">SUB</button><button data-key="e">SUP</button><button data-key="r">SHU</button><button data-key=" ">PULO</button><button data-key="i">CHAKRA</button><button data-key="shift">C.DASH</button></div></div>
-<div id="result" class="screen hidden"><div class="result-card"><p class="eyebrow">FIM DE COMBATE</p><h2 id="resultTitle">VITÓRIA</h2><p id="resultText"></p><button id="again" class="primary">JOGAR NOVAMENTE ›</button><button id="resultMenu" class="secondary">MENU PRINCIPAL</button></div></div><div id="loading">CARREGANDO ARENA...</div></div><script type="module" src="./src/main.js"></script></body></html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="Arena Ninja Storm: projeto de luta 3D inspirado em Naruto, com Three.js e personagens GLB animados.">
+  <title>Arena Ninja Storm | 3D</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="game-canvas" aria-label="Arena 3D"></canvas>
+    <div class="vignette"></div>
+    <section id="main-menu" class="screen active">
+      <div class="brand"><span class="brand-mark">忍</span><div><p>PROJETO FAN-MADE</p><h1>ARENA <b>NINJA</b> STORM</h1></div></div>
+      <p class="eyebrow">BATALHAS 3D • COMBATE CINEMATOGRÁFICO</p>
+      <div class="menu-actions">
+        <button class="primary" id="start-battle">ENTRAR NA ARENA <span>↗</span></button>
+        <button class="menu-button" data-screen="fighters-screen">PERSONAGENS</button>
+        <button class="menu-button" data-screen="modes-screen">MODOS DE JOGO</button>
+        <button class="menu-button" data-screen="settings-screen">CONFIGURAÇÕES</button>
+      </div>
+      <p class="menu-foot">UMA NOVA BASE 3D EM DESENVOLVIMENTO</p>
+    </section>
+    <section id="fighters-screen" class="screen sub-screen">
+      <button class="back-button" data-screen="main-menu">← VOLTAR</button>
+      <p class="eyebrow">SELEÇÃO DE LUTADORES</p><h2>ESCOLHA SEU <b>NINJA</b></h2>
+      <div class="fighter-grid">
+        <button class="fighter-card selected" data-fighter="naruto"><span>01</span><strong>NARUTO</strong><small>UZUMAKI</small></button>
+        <button class="fighter-card" data-fighter="sasuke"><span>02</span><strong>SASUKE</strong><small>UCHIHA</small></button>
+        <button class="fighter-card locked"><span>03</span><strong>KAKASHI</strong><small>MODELO PENDENTE</small></button>
+        <button class="fighter-card locked"><span>04</span><strong>SAKURA</strong><small>MODELO PENDENTE</small></button>
+      </div>
+      <p class="asset-note">Os lutadores só entram na batalha quando seus modelos GLB rigados forem adicionados à pasta de personagens. Não há bonecos geométricos substituindo modelos ausentes.</p>
+    </section>
+    <section id="modes-screen" class="screen sub-screen">
+      <button class="back-button" data-screen="main-menu">← VOLTAR</button>
+      <p class="eyebrow">MODOS</p><h2>ESCOLHA A <b>BATALHA</b></h2>
+      <div class="mode-list"><button class="mode-card selected" data-mode="free">BATALHA LIVRE <small>Combate 1 contra 1</small></button><button class="mode-card" data-mode="training">TREINAMENTO <small>Praticar movimentação e técnicas</small></button><button class="mode-card disabled">MODO HISTÓRIA <small>Em desenvolvimento</small></button><button class="mode-card disabled">TORNEIO <small>Em desenvolvimento</small></button></div>
+    </section>
+    <section id="settings-screen" class="screen sub-screen">
+      <button class="back-button" data-screen="main-menu">← VOLTAR</button>
+      <p class="eyebrow">PREFERÊNCIAS</p><h2>CONFIGURAÇÕES</h2>
+      <label class="setting-row">Qualidade gráfica <select id="quality"><option value="high">Alta</option><option value="medium">Média</option><option value="low">Baixa</option></select></label>
+      <label class="setting-row">Som <input id="sound-toggle" type="checkbox" checked></label>
+      <p class="asset-note">A qualidade afeta sombras, resolução e efeitos. Modelos 3D pesados podem exigir redução no celular.</p>
+    </section>
+    <section id="battle-hud" class="hud hidden">
+      <div class="hud-top"><div class="player-panel"><b id="player-name">NARUTO</b><div class="bar"><i id="player-health"></i></div><div class="chakra-bar"><i id="player-chakra"></i></div></div><div class="round-label">BATALHA LIVRE <span>VS</span></div><div class="player-panel enemy"><b id="enemy-name">SASUKE</b><div class="bar"><i id="enemy-health"></i></div><div class="chakra-bar"><i id="enemy-chakra"></i></div></div></div>
+      <div id="asset-warning" class="asset-warning hidden"><b>MODELO 3D NÃO ENCONTRADO</b><span>Adicione os arquivos GLB indicados em docs/ASSETS.md para habilitar os lutadores.</span></div>
+      <div class="hud-bottom"><div class="move-hint">WASD / ANALÓGICO · J ATAQUE · K JUTSU · L ESQUIVA</div><button id="exit-battle" class="exit-button">SAIR DA BATALHA</button></div>
+      <div class="mobile-controls">
+        <div class="mobile-stick" id="virtual-stick"><span></span></div>
+        <div class="mobile-actions"><button data-action="attack">ATQ</button><button data-action="jump">PULO</button><button data-action="guard">DEF</button><button data-action="chakra">CHAKRA</button><button data-action="jutsu">JUTSU</button><button data-action="ultimate">ULT</button></div>
+      </div>
+    </section>
+    <div id="toast" role="status"></div>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
