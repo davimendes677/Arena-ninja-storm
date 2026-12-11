@@ -294,6 +294,23 @@ function updatePreview(){$('#fighterPreview').textContent=roster[$('#hero').valu
 function startFight(){comboCount=0;comboTimer=0;supportGauge=100;supportCooldown=0;substitutionGauge=100;aiDifficulty=$('#difficulty').value||'normal';$('#comboDisplay').textContent='';if(hero){scene.remove(hero.root);scene.remove(rival.root)}buildArena(Number($('#arena').value));hero=makeFighter(roster[Number($('#hero').value)],true);rival=makeFighter(roster[Number($('#rival').value)],false);hero.root.position.set(-3,0,0);rival.root.position.set(3,0,0);ui.setup.classList.add('hidden');ui.menu.classList.add('hidden');ui.result.classList.add('hidden');ui.hud.classList.remove('hidden');ui.touch.classList.remove('hidden');ui.touch.style.display='flex';$('#game').classList.add('combat-active');active=true;$('#heroName').textContent=hero.data.short;$('#rivalName').textContent=rival.data.short;$('#message').textContent=gameMode==='story'?'AVENTURA SUPREMA · PRÓLOGO':gameMode==='training'?'TREINAMENTO LIVRE':gameMode==='survival'?'MODO SOBREVIVÊNCIA':gameMode==='tournament'?'TORNEIO NINJA':'BATALHA LIVRE';setTimeout(()=>{if($('#message').textContent)$('#message').textContent=''},1600)}
 function exitFight(){active=false;ui.hud.classList.add('hidden');ui.touch.classList.add('hidden');ui.touch.style.display='none';$('#game').classList.remove('combat-active');for(const k of Object.keys(keys))keys[k]=false;stick.x=0;stick.y=0;ui.menu.classList.remove('hidden');if(hero){scene.remove(hero.root);scene.remove(rival.root);hero=null;rival=null}}
 function burst(pos,color,size=1){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(size,1),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9,wireframe:true}));m.position.copy(pos);scene.add(m);effects.push({mesh:m,life:.45,max:.45})}
+function spawnWoodSubstitution(position){
+ const wood=new THREE.MeshStandardMaterial({color:0x8b5735,roughness:.9});
+ const bark=new THREE.MeshStandardMaterial({color:0x4c2e20,roughness:1});
+ const log=new THREE.Mesh(new THREE.CylinderGeometry(.17,.22,1.35,10),wood);
+ log.position.copy(position);log.position.y+=.95;log.rotation.z=Math.PI/2;log.rotation.x=.18;
+ scene.add(log);effects.push({mesh:log,life:.62,max:.62,velocity:new THREE.Vector3(0,1.8,0)});
+ for(const side of [-1,1]){
+  const cut=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.035,10),bark);
+  cut.position.copy(log.position);cut.position.x+=side*.67;cut.rotation.z=Math.PI/2;scene.add(cut);
+  effects.push({mesh:cut,life:.5,max:.5,velocity:new THREE.Vector3(side*1.4,1.1,0)});
+ }
+ for(let i=0;i<7;i++){
+  const puff=new THREE.Mesh(new THREE.IcosahedronGeometry(.16+Math.random()*.12,1),new THREE.MeshBasicMaterial({color:0xdce8ee,transparent:true,opacity:.5}));
+  puff.position.copy(position).add(new THREE.Vector3((Math.random()-.5)*1.2,.8+Math.random(),(Math.random()-.5)*1.2));
+  scene.add(puff);effects.push({mesh:puff,life:.38+Math.random()*.2,max:.58,velocity:new THREE.Vector3((Math.random()-.5)*2,1+Math.random()*2,(Math.random()-.5)*2)});
+ }
+}
 function hit(a,b,damage,kind){if(b.dodge>0)return;if(b.guard){damage*=b.player?.18:aiDifficulty==='hard'?.32:.18;b.chakra=clamp(b.chakra+4,0,100)}else b.stun=.22;b.hp=clamp(b.hp-damage,0,100);a.chakra=clamp(a.chakra+(kind==='ultimate'?0:5),0,100);a.attack=.22;shake=.18;const p=b.root.position.clone();p.y+=1.5;burst(p,kind==='ultimate'?0xffd36b:0x7adfff,kind==='ultimate'?1.8:.8);if(b.hp<=0){active=false;$('#resultTitle').textContent=a.player?'VITÓRIA':'DERROTA';$('#resultText').textContent=a.data.name+' venceu o confronto.';setTimeout(()=>{ui.hud.classList.add('hidden');ui.touch.classList.add('hidden');ui.result.classList.remove('hidden')},700)}}
 function skillProfile(f){
  const n=f.data.name;
@@ -319,15 +336,24 @@ function attack(a,b,kind){
 function spawnCharacterPower(a,b,kind,skill){
  const n=a.data.name.toLowerCase(),origin=a.root.position.clone().add(new THREE.Vector3(0,1.48,0));
  let color=skill.color,geo=new THREE.IcosahedronGeometry(kind==='ultimate'?.7:.42,2),life=kind==='ultimate'?1.45:1.1;
+ if(n.includes('naruto'))geo=new THREE.SphereGeometry(kind==='ultimate'?.72:.48,24,18);
+ else if(n.includes('sasuke')||n.includes('kakashi'))geo=new THREE.OctahedronGeometry(kind==='ultimate'?.78:.5,2);
+ else if(n.includes('gaara'))geo=new THREE.DodecahedronGeometry(kind==='ultimate'?.72:.48,2);
+ else if(n.includes('rock lee'))geo=new THREE.TorusGeometry(kind==='ultimate'?.55:.38,.16,10,24);
+ else if(n.includes('itachi'))geo=new THREE.IcosahedronGeometry(kind==='ultimate'?.68:.4,1);
+ else if(n.includes('pain'))geo=new THREE.TorusKnotGeometry(kind==='ultimate'?.42:.28,.12,64,8);
  if(n.includes('sasuke')||n.includes('kakashi'))color=0x55cfff;
  if(n.includes('gaara'))color=0xc99a55;
  if(n.includes('rock lee'))color=0x72df83;
- const orb=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,wireframe:n.includes('sasuke')||n.includes('kakashi')}));
+ const orb=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,wireframe:n.includes('sasuke')||n.includes('kakashi')||n.includes('pain')}));
  orb.position.copy(origin);scene.add(orb);
  const glow=new THREE.PointLight(color,kind==='ultimate'?5:2.5,8);glow.position.copy(origin);scene.add(glow);
  const projectile={mesh:orb,glow,life,max:life,velocity:new THREE.Vector3(),target:b,damage:kind==='ultimate'?skill.ultimate:skill.jutsu,source:a,kind,charge:true};effects.push(projectile);
  burst(origin,color,kind==='ultimate'?1.5:1);
  if(n.includes('naruto'))burst(origin,0xffa32a,.9);
+ if(n.includes('sakura')){const shock=new THREE.Mesh(new THREE.RingGeometry(.25,1.25,32),new THREE.MeshBasicMaterial({color:0xff82b0,side:THREE.DoubleSide,transparent:true,opacity:.8}));shock.position.copy(origin);shock.rotation.x=Math.PI/2;scene.add(shock);effects.push({mesh:shock,life:.48,max:.48,spin:true});}
+ if(n.includes('itachi')){const flame=new THREE.Mesh(new THREE.TorusGeometry(.55,.09,8,28),new THREE.MeshBasicMaterial({color:0x17151b,transparent:true,opacity:.95}));flame.position.copy(origin);scene.add(flame);effects.push({mesh:flame,life:.75,max:.75,spin:true});}
+ if(n.includes('pain')){const gravity=new THREE.Mesh(new THREE.SphereGeometry(.9,18,14),new THREE.MeshBasicMaterial({color:0x171c2c,transparent:true,opacity:.62,wireframe:true}));gravity.position.copy(origin);scene.add(gravity);effects.push({mesh:gravity,life:.72,max:.72,spin:true});}
  if(n.includes('sasuke')||n.includes('kakashi'))for(let i=0;i<7;i++){const bolt=new THREE.Mesh(new THREE.TorusGeometry(.28+i*.035,.025,5,10),new THREE.MeshBasicMaterial({color:0x9ceaff}));bolt.position.copy(origin);bolt.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);scene.add(bolt);effects.push({mesh:bolt,life:.28,max:.28,velocity:new THREE.Vector3((Math.random()-.5)*3,(Math.random()-.5)*3,(Math.random()-.5)*3)});}
  if(n.includes('gaara'))for(let i=0;i<9;i++){const sand=new THREE.Mesh(new THREE.DodecahedronGeometry(.16,1),new THREE.MeshStandardMaterial({color:0xc6a06a}));sand.position.copy(origin);scene.add(sand);effects.push({mesh:sand,life:.65,max:.65,velocity:new THREE.Vector3((Math.random()-.5)*5,Math.random()*4,(Math.random()-.5)*5)});}
  if(n.includes('naruto')){
@@ -370,15 +396,26 @@ function playerUpdate(dt){
  if(d.lengthSq())d.normalize();
  if(keys.e){useSupport();keys.e=false;}
  if(keys.q&&hero.dodge<=0&&substitutionGauge>=25){
-  substitutionGauge-=25;hero.dodge=.48;
-  const away=new THREE.Vector3().subVectors(hero.root.position,rival.root.position).normalize();
-  p.addScaledVector(away,3.8);burst(p.clone().add(new THREE.Vector3(0,1,0)),0xb9edff,1.05);keys.q=false;
+  substitutionGauge-=25;hero.dodge=.58;
+  const oldPosition=p.clone();spawnWoodSubstitution(oldPosition);
+  const away=new THREE.Vector3().subVectors(oldPosition,rival.root.position).normalize();
+  p.copy(rival.root.position).addScaledVector(away,1.75);
+  burst(p.clone().add(new THREE.Vector3(0,1,0)),0xb9edff,1.05);
+  burst(oldPosition.clone().add(new THREE.Vector3(0,1,0)),0xffffff,.72);
+  keys.q=false;
  }
  if(keys.i)hero.chakra=clamp(hero.chakra+34*dt,0,100);
  else hero.chakra=clamp(hero.chakra+2.2*dt,0,100);
  hero.guard=!!keys.u;
  if(hero.stun<=0){
-  p.addScaledVector(d,(keys.shift?13:keys.u?2.3:6.3)*dt);
+  const chakraDash=!!keys.shift&&!keys.u&&hero.chakra>8;
+  if(chakraDash){
+   const lock=new THREE.Vector3().subVectors(rival.root.position,p);lock.y=0;
+   if(lock.lengthSq()>.001)lock.normalize();
+   p.addScaledVector(lock,17.5*dt);
+   hero.chakra=clamp(hero.chakra-24*dt,0,100);
+   if(Math.random()<.16)burst(p.clone().add(new THREE.Vector3(0,1.15,0)),0x6edcff,.28);
+  }else p.addScaledVector(d,(keys.u?2.3:6.3)*dt);
   if(keys[' ']&&hero.jump<=0)hero.jump=.65;
   if(keys.j){comboTimer=1.05;comboCount=comboTimer>0?Math.min(comboCount+1,8):1;attack(hero,rival,'normal');if(comboCount>=3&&hero.attack>0)burst(hero.root.position.clone().add(new THREE.Vector3(0,1.5,0)),0xffa34a,.65);keys.j=false;}
   if(keys.f){attack(hero,rival,'heavy');keys.f=false;}
