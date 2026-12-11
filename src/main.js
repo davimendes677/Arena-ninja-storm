@@ -143,13 +143,19 @@ function makeFighter(data,player){
  const root=new THREE.Group();scene.add(root);const body=new THREE.Group();root.add(body);
  const skin=mat(0xd9a77f),cloth=mat(data.coat),dark=mat(0x20242d),hair=mat(data.hair),metal=mat(0x9aa7ad),eye=mat(0x17191e),seam=mat(0x252a31),accent=mat(data.name.includes('Naruto')?0xe9c34d:data.name.includes('Sasuke')?0x566c9b:0xc8bba0);
  const cloth2=mat(new THREE.Color(data.coat).multiplyScalar(.72)),skinLight=mat(0xe9bb98);
- // Boots, shin wraps and articulated-looking legs.
- for(const s of [-1,1]){
-  const leg=mesh(body,new THREE.CylinderGeometry(.19,.145,.78,12),cloth2,[s*.21,.55,0]);leg.rotation.z=s*.035;
-  mesh(body,new THREE.CylinderGeometry(.205,.19,.2,12),dark,[s*.21,.22,.02]);
-  for(let k=0;k<3;k++)mesh(body,new THREE.TorusGeometry(.17,.025,6,14),seam,[s*.21,.38+k*.11,0]);
-  mesh(body,new THREE.BoxGeometry(.29,.17,.48),dark,[s*.21,.105,.11]);
-  mesh(body,new THREE.BoxGeometry(.3,.09,.34),cloth,[s*.21,.18,.13]);
+ // Rig procedural: quadril, joelho e tornozelo independentes.
+ const rig={arms:{},legs:{}};
+ for(const side of [-1,1]){
+  const hip=new THREE.Group();hip.position.set(side*.21,.94,0);body.add(hip);
+  mesh(hip,new THREE.CylinderGeometry(.19,.145,.55,12),cloth2,[0,-.27,0]);
+  const knee=new THREE.Group();knee.position.y=-.54;hip.add(knee);
+  mesh(knee,new THREE.CylinderGeometry(.15,.17,.43,12),cloth2,[0,-.21,0]);
+  mesh(knee,new THREE.TorusGeometry(.16,.025,6,14),seam,[0,-.08,0]);
+  const ankle=new THREE.Group();ankle.position.y=-.43;knee.add(ankle);
+  mesh(ankle,new THREE.CylinderGeometry(.16,.18,.18,12),dark,[0,-.08,0]);
+  mesh(ankle,new THREE.BoxGeometry(.29,.15,.43),dark,[0,-.16,.12]);
+  mesh(ankle,new THREE.BoxGeometry(.3,.07,.32),cloth,[0,-.1,.15]);
+  rig.legs[side]={hip,knee,ankle};
  }
  // Torso with layered jacket, collar, belt and chest details.
  mesh(body,new THREE.CylinderGeometry(.39,.48,.93,14),cloth,[0,1.35,0]);
@@ -158,14 +164,18 @@ function makeFighter(data,player){
  mesh(body,new THREE.TorusGeometry(.405,.065,8,20),dark,[0,.91,0]);
  mesh(body,new THREE.BoxGeometry(.78,.12,.12),accent,[0,.91,.43]);
  mesh(body,new THREE.BoxGeometry(.19,.2,.1),metal,[0,.91,.51]);
- // Shoulder guards and sleeves, with wrist guards and hands.
- for(const s of [-1,1]){
-  const shoulder=mesh(body,new THREE.SphereGeometry(.24,12,10),cloth2,[s*.43,1.73,0],[1.1,.85,1]);
-  const arm=mesh(body,new THREE.CylinderGeometry(.145,.19,.68,12),cloth,[s*.49,1.38,0]);arm.rotation.z=s*-.2;
-  const forearm=mesh(body,new THREE.CylinderGeometry(.13,.16,.35,12),skin,[s*.55,1.0,.035]);forearm.rotation.z=s*-.2;
-  mesh(body,new THREE.TorusGeometry(.145,.045,7,16),dark,[s*.55,.91,.035]);
-  mesh(body,new THREE.SphereGeometry(.145,12,10),skinLight,[s*.58,.77,.05],[.95,.8,.8]);
-  mesh(body,new THREE.BoxGeometry(.12,.32,.06),accent,[s*.47,1.39,.17]);
+ // Ombros, cotovelos e pulsos articulados.
+ for(const side of [-1,1]){
+  mesh(body,new THREE.SphereGeometry(.24,12,10),cloth2,[side*.43,1.73,0],[1.1,.85,1]);
+  const shoulder=new THREE.Group();shoulder.position.set(side*.45,1.72,0);body.add(shoulder);
+  mesh(shoulder,new THREE.CylinderGeometry(.19,.145,.42,12),cloth,[0,-.2,0]);
+  const elbow=new THREE.Group();elbow.position.y=-.41;shoulder.add(elbow);
+  mesh(elbow,new THREE.CylinderGeometry(.16,.13,.37,12),skin,[0,-.18,.025]);
+  const wrist=new THREE.Group();wrist.position.y=-.37;elbow.add(wrist);
+  mesh(wrist,new THREE.TorusGeometry(.145,.04,7,16),dark,[0,-.04,.025]);
+  mesh(wrist,new THREE.SphereGeometry(.145,12,10),skinLight,[0,-.17,.05],[.95,.8,.8]);
+  mesh(shoulder,new THREE.BoxGeometry(.12,.3,.06),accent,[side*.015,-.2,.17]);
+  rig.arms[side]={shoulder,elbow,wrist};
  }
  // Neck, face, ears, jaw and nose.
  mesh(body,new THREE.CylinderGeometry(.14,.17,.24,12),skin,[0,1.95,0]);
@@ -254,7 +264,7 @@ function makeFighter(data,player){
  }
  // Ground shadow remains separate from the animated body.
  mesh(root,new THREE.CircleGeometry(.72,28),new THREE.MeshBasicMaterial({color:0x080a0c,transparent:true,opacity:.32,depthWrite:false}),[0,.035,0]).rotation.x=-Math.PI/2;
- const fighter={root,body,data,hp:100,chakra:35,attack:0,stun:0,guard:false,jump:0,dodge:0,aiTimer:0,player,mixer:null,modelActions:null,externalModel:null,currentModelAction:null};
+ const fighter={root,body,rig,data,hp:100,chakra:35,attack:0,attackDuration:0,attackElapsed:0,attackTarget:null,attackKind:null,hitTriggered:false,stun:0,guard:false,jump:0,dodge:0,aiTimer:0,player,mixer:null,modelActions:null,externalModel:null,currentModelAction:null};
  loadExternalFighter(fighter);
  return fighter;
 }
@@ -295,20 +305,34 @@ function attack(a,b,kind){
  const dist=a.root.position.distanceTo(b.root.position),cost=kind==='jutsu'?18:kind==='ultimate'?55:0;
  if(a.chakra<cost)return;if(cost)a.chakra-=cost;
  const skill=skillProfile(a),damage=kind==='ultimate'?skill.ultimate:kind==='jutsu'?skill.jutsu:kind==='heavy'?14:8;
- a.attack=kind==='ultimate'?1.05:kind==='jutsu'?.58:kind==='heavy'?.48:.28;
- if(kind==='heavy'){if(dist<3.15)hit(a,b,damage,'heavy');return;}
- if(dist<(kind==='ultimate'?11:kind==='jutsu'?7.5:2.7)){
-  hit(a,b,damage,kind);
-  if(kind==='ultimate'){burst(b.root.position.clone().add(new THREE.Vector3(0,1.1,0)),skill.color,2.4);burst(b.root.position.clone(),0xffffff,1.5);}
- }else if(kind!=='normal'){
-  const dir=new THREE.Vector3().subVectors(b.root.position,a.root.position).normalize();
-  const geo=kind==='ultimate'?new THREE.IcosahedronGeometry(.62,1):new THREE.OctahedronGeometry(.34,1);
-  const orb=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:skill.color,wireframe:kind==='ultimate'}));
-  orb.position.copy(a.root.position).add(new THREE.Vector3(0,1.6,0));scene.add(orb);
-  const life=kind==='ultimate'?1.35:1.05;
-  effects.push({mesh:orb,life,max:life,velocity:dir.multiplyScalar(kind==='ultimate'?20:17),target:b,damage,source:a,kind});
-  burst(a.root.position.clone().add(new THREE.Vector3(0,1.4,0)),skill.color,.7);
+ a.attackDuration=kind==='ultimate'?1.35:kind==='jutsu'?.78:kind==='heavy'?.62:.48;
+ a.attack=a.attackDuration;a.attackElapsed=0;a.attackTarget=b;a.attackKind=kind;a.hitTriggered=false;
+ if(kind==='jutsu'||kind==='ultimate'){
+  spawnCharacterPower(a,b,kind,skill);
+ }else{
+  a.pendingDamage=damage;
+  a.pendingRange=kind==='heavy'?3.25:2.85;
+  a.pendingImpact=kind==='heavy'?.34:.19;
  }
+}
+function spawnCharacterPower(a,b,kind,skill){
+ const n=a.data.name.toLowerCase(),origin=a.root.position.clone().add(new THREE.Vector3(0,1.48,0));
+ let color=skill.color,geo=new THREE.IcosahedronGeometry(kind==='ultimate'?.7:.42,2),life=kind==='ultimate'?1.45:1.1;
+ if(n.includes('sasuke')||n.includes('kakashi'))color=0x55cfff;
+ if(n.includes('gaara'))color=0xc99a55;
+ if(n.includes('rock lee'))color=0x72df83;
+ const orb=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,wireframe:n.includes('sasuke')||n.includes('kakashi')}));
+ orb.position.copy(origin);scene.add(orb);
+ const glow=new THREE.PointLight(color,kind==='ultimate'?5:2.5,8);glow.position.copy(origin);scene.add(glow);
+ effects.push({mesh:orb,glow,life,max:life,velocity:new THREE.Vector3(),target:b,damage:kind==='ultimate'?skill.ultimate:skill.jutsu,source:a,kind,charge:true});
+ burst(origin,color,kind==='ultimate'?1.5:1);
+ if(n.includes('naruto'))burst(origin,0xffa32a,.9);
+ if(n.includes('sasuke')||n.includes('kakashi'))for(let i=0;i<7;i++){const bolt=new THREE.Mesh(new THREE.TorusGeometry(.28+i*.035,.025,5,10),new THREE.MeshBasicMaterial({color:0x9ceaff}));bolt.position.copy(origin);bolt.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);scene.add(bolt);effects.push({mesh:bolt,life:.28,max:.28,velocity:new THREE.Vector3((Math.random()-.5)*3,(Math.random()-.5)*3,(Math.random()-.5)*3)});}
+ if(n.includes('gaara'))for(let i=0;i<9;i++){const sand=new THREE.Mesh(new THREE.DodecahedronGeometry(.16,1),new THREE.MeshStandardMaterial({color:0xc6a06a}));sand.position.copy(origin);scene.add(sand);effects.push({mesh:sand,life:.65,max:.65,velocity:new THREE.Vector3((Math.random()-.5)*5,Math.random()*4,(Math.random()-.5)*5)});}
+ if(kind==='ultimate'){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.15,.07,8,36),new THREE.MeshBasicMaterial({color}));ring.position.copy(origin);ring.rotation.x=Math.PI/2;scene.add(ring);effects.push({mesh:ring,life:.6,max:.6});}
+ const dir=new THREE.Vector3().subVectors(b.root.position,a.root.position).normalize();
+ orb.position.addScaledVector(dir,1.0);
+ effects[effects.length-1].velocity=dir.multiplyScalar(kind==='ultimate'?15:12);
 }
 function spawnRanged(a,b,kind){
  const dir=new THREE.Vector3().subVectors(b.root.position,a.root.position).normalize();
@@ -370,7 +394,47 @@ function aiUpdate(dt){
  }
  rival.chakra=clamp(rival.chakra+(aiDifficulty==='hard'?3.2:2)*dt,0,100);
 }
-function updateFighter(f,dt){f.attack=Math.max(0,f.attack-dt);if(f.mixer){const moving=f.player?(keys.w||keys.a||keys.s||keys.d||Math.abs(stick.x)>.08||Math.abs(stick.y)>.08):f.root.position.distanceTo(hero.root.position)>2.4;const a=f.modelActions||{};const desired=f.stun>0?(a.hit||a.fallback):f.attack>0?(a.attack||a.fallback):f.jump>0?(a.jump||a.fallback):moving?(a.move||a.fallback):(a.idle||a.fallback);if(desired&&f.currentModelAction!==desired){if(f.currentModelAction)f.currentModelAction.fadeOut(.12);desired.reset().fadeIn(.12).play();f.currentModelAction=desired;}f.mixer.update(dt);}f.stun=Math.max(0,f.stun-dt);f.jump=Math.max(0,f.jump-dt);f.dodge=Math.max(0,f.dodge-dt);const moving=f.player?(keys.w||keys.a||keys.s||keys.d||Math.abs(stick.x)>.08||Math.abs(stick.y)>.08):f.root.position.distanceTo(hero.root.position)>2.4;f.body.position.y=f.jump>0?Math.sin((.65-f.jump)/.65*Math.PI)*1.25:0;f.body.rotation.z=moving?Math.sin(performance.now()*.012)*.05:0;f.body.rotation.x=f.attack>0?-.16:0;const other=f.player?rival:hero,look=other.root.position.clone().sub(f.root.position);f.root.rotation.y=Math.atan2(look.x,look.z)}
+function updateFighter(f,dt){
+ f.attack=Math.max(0,f.attack-dt);f.attackElapsed+=dt;
+ if(f.attack>0&&!f.hitTriggered&&f.pendingDamage&&f.attackElapsed>=f.pendingImpact){
+  const target=f.attackTarget;
+  if(target&&f.root.position.distanceTo(target.root.position)<f.pendingRange)hit(f,target,f.pendingDamage,f.attackKind);
+  f.hitTriggered=true;f.pendingDamage=0;
+ }
+ if(f.mixer){
+  const moving=f.player?(keys.w||keys.a||keys.s||keys.d||Math.abs(stick.x)>.08||Math.abs(stick.y)>.08):f.root.position.distanceTo(hero.root.position)>2.4;
+  const a=f.modelActions||{},desired=f.stun>0?(a.hit||a.fallback):f.attack>0?(a.attack||a.fallback):f.jump>0?(a.jump||a.fallback):moving?(a.move||a.fallback):(a.idle||a.fallback);
+  if(desired&&f.currentModelAction!==desired){if(f.currentModelAction)f.currentModelAction.fadeOut(.14);desired.reset().fadeIn(.14).play();f.currentModelAction=desired;}
+  f.mixer.update(dt);
+ }
+ f.stun=Math.max(0,f.stun-dt);f.jump=Math.max(0,f.jump-dt);f.dodge=Math.max(0,f.dodge-dt);
+ const moving=f.player?(keys.w||keys.a||keys.s||keys.d||Math.abs(stick.x)>.08||Math.abs(stick.y)>.08):f.root.position.distanceTo(hero.root.position)>2.4;
+ const t=performance.now()*.001,speed=moving?(keys.shift?1.65:1):0,phase=t*(moving?10:2.2)+(f.player?0:Math.PI);
+ const stride=Math.sin(phase)*speed;
+ f.body.position.y=f.jump>0?Math.sin((.65-f.jump)/.65*Math.PI)*1.25:Math.sin(t*2.2+(f.player?0:1))*.018;
+ f.body.rotation.z=moving?Math.sin(phase)*.035:Math.sin(t*1.5)*.012;
+ f.body.rotation.x=f.guard?-.12:f.attack>0?-.09:0;
+ for(const side of [-1,1]){
+  const leg=f.rig.legs[side],arm=f.rig.arms[side];
+  let legSwing=stride*side,armSwing=-stride*side*.72;
+  if(f.jump>0){legSwing=side*.42;armSwing=-side*.55;}
+  if(f.guard){arm.shoulder.rotation.x=-.9;arm.shoulder.rotation.z=side*.5;arm.elbow.rotation.x=-1.05;}
+  else if(f.attack>0){
+   const p=clamp(f.attackElapsed/Math.max(.01,f.attackDuration),0,1),wave=Math.sin(p*Math.PI);
+   arm.shoulder.rotation.x=-.25-wave*(f.attackKind==='ultimate'?1.2:.95);
+   arm.shoulder.rotation.z=side*(.12+wave*.3);arm.elbow.rotation.x=-wave*.85;
+   leg.hip.rotation.x=side===1?-wave*.18:wave*.12;
+  }else{
+   arm.shoulder.rotation.x=armSwing;arm.shoulder.rotation.z=side*.08+Math.sin(t*2)*.025;
+   arm.elbow.rotation.x=moving?-.18+Math.max(0,-armSwing)*.35:Math.sin(t*1.8)*.025;
+  }
+  if(!f.guard&&f.attack<=0){leg.hip.rotation.x=legSwing;leg.knee.rotation.x=moving?Math.max(0,-legSwing)*.72:Math.sin(t*1.7+side)*.025;leg.ankle.rotation.x=-leg.knee.rotation.x*.35;}
+  arm.wrist.rotation.x=f.attack>0?-.25:0;
+ }
+ if(f.stun>0){f.body.rotation.z=Math.sin(t*35)*.09;f.body.rotation.x=.2;}
+ if(f.dodge>0){f.body.rotation.z+=.24;f.body.rotation.x=-.18;}
+ const other=f.player?rival:hero,look=other.root.position.clone().sub(f.root.position);f.root.rotation.y=Math.atan2(look.x,look.z);
+}
 function updateHud(){$('#heroHp').style.width=hero.hp+'%';$('#rivalHp').style.width=rival.hp+'%';$('#heroChakra').style.width=hero.chakra+'%';$('#rivalChakra').style.width=rival.chakra+'%';$('#comboDisplay').textContent=comboCount>=2?comboCount+' HITS COMBO':'';$('#supportDisplay').textContent='SUPORTE '+Math.round(supportGauge)+'% · SUB '+Math.round(substitutionGauge)+'%';}
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);comboTimer=Math.max(0,comboTimer-dt);if(comboTimer===0)comboCount=0;if(active&&hero&&rival){playerUpdate(dt);aiUpdate(dt);updateFighter(hero,dt);updateFighter(rival,dt);updateHud();const mid=hero.root.position.clone().add(rival.root.position).multiplyScalar(.5),separation=hero.root.position.distanceTo(rival.root.position),desired=new THREE.Vector3(mid.x,7+Math.min(2,separation*.12),Math.max(11,separation*1.05+8));camera.position.lerp(desired,.075);camera.lookAt(mid.x,1.15,mid.z)}if(ambientPoints){const a=ambientPoints.geometry.attributes.position.array;for(let i=1;i<a.length;i+=3){a[i]-=dt*(graphicsQuality==='low'?1.2:2.1);if(a[i]<.15)a[i]=12+Math.random()*5;}ambientPoints.geometry.attributes.position.needsUpdate=true;}for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;if(e.velocity){e.mesh.position.addScaledVector(e.velocity,dt);if(e.target&&e.mesh.position.distanceTo(e.target.root.position.clone().add(new THREE.Vector3(0,1.5,0)))<1){hit(e.source,e.target,e.damage,e.kind);e.life=0}}const t=clamp(e.life/e.max,0,1);e.mesh.scale.setScalar(.4+(1-t)*1.8);if(e.mesh.material.opacity!==undefined)e.mesh.material.opacity=t;if(e.life<=0){scene.remove(e.mesh);e.mesh.geometry.dispose();e.mesh.material.dispose();effects.splice(i,1)}}if(shake>0){camera.position.x+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt)}renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);comboTimer=Math.max(0,comboTimer-dt);if(comboTimer===0)comboCount=0;if(active&&hero&&rival){playerUpdate(dt);aiUpdate(dt);updateFighter(hero,dt);updateFighter(rival,dt);updateHud();const mid=hero.root.position.clone().add(rival.root.position).multiplyScalar(.5),separation=hero.root.position.distanceTo(rival.root.position),desired=new THREE.Vector3(mid.x,7+Math.min(2,separation*.12),Math.max(11,separation*1.05+8));camera.position.lerp(desired,.075);camera.lookAt(mid.x,1.15,mid.z)}if(ambientPoints){const a=ambientPoints.geometry.attributes.position.array;for(let i=1;i<a.length;i+=3){a[i]-=dt*(graphicsQuality==='low'?1.2:2.1);if(a[i]<.15)a[i]=12+Math.random()*5;}ambientPoints.geometry.attributes.position.needsUpdate=true;}for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;if(e.velocity){e.mesh.position.addScaledVector(e.velocity,dt);if(e.glow)e.glow.position.copy(e.mesh.position);if(e.target&&e.mesh.position.distanceTo(e.target.root.position.clone().add(new THREE.Vector3(0,1.5,0)))<1){hit(e.source,e.target,e.damage,e.kind);e.life=0}}else if(e.glow)e.glow.position.copy(e.mesh.position);const t=clamp(e.life/e.max,0,1);e.mesh.scale.setScalar(.4+(1-t)*1.8);if(e.mesh.material.opacity!==undefined)e.mesh.material.opacity=t;if(e.life<=0){scene.remove(e.mesh);e.mesh.geometry.dispose();e.mesh.material.dispose();if(e.glow)scene.remove(e.glow);effects.splice(i,1)}}if(shake>0){camera.position.x+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt)}renderer.render(scene,camera)}
 init();
