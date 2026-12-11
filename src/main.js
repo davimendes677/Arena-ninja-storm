@@ -75,7 +75,7 @@ function onResize() {
 }
 async function startBattle() {
   if (!scene) init3D();
-  showScreen('main-menu'); document.querySelector('#battle-hud').classList.remove('hidden');
+  showScreen('none'); document.querySelector('#battle-hud').classList.remove('hidden');
   document.querySelector('#asset-warning').classList.add('hidden');
   if (player) { player.dispose(); enemy.dispose(); }
   const playerFile = selectedFighter === 'naruto' ? 'naruto' : 'sasuke';
