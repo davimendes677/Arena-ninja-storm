@@ -239,13 +239,7 @@ function makeFighter(data,player){
   mesh(body,new THREE.BoxGeometry(.14,.06,.035),metal,[side*.37,1.08,.22]);
   mesh(body,new THREE.BoxGeometry(.055,.3,.055),dark,[side*.29,1.42,.34]).rotation.z=side*.32;
  }
- // Faixas nos antebraços e pequenos rebites nas proteções.
- for(const side of [-1,1]){
-  for(let j=0;j<3;j++){
-   const band=mesh(body,new THREE.TorusGeometry(.145-j*.008,.018,6,14),j===1?metal:dark,[side*(.53+j*.012),1.22-j*.1,.035]);
-   band.rotation.z=side*-.2;
-  }
- }
+ // As faixas dos antebraços fazem parte dos grupos articulados dos pulsos.
  // Identidade visual extra por personagem, sem trocar o elenco nem os controles.
  if(data.name.includes('Sasuke')){
   mesh(body,new THREE.BoxGeometry(.52,.12,.08),cloth2,[0,1.94,-.02]);
@@ -336,6 +330,17 @@ function spawnCharacterPower(a,b,kind,skill){
  if(n.includes('naruto'))burst(origin,0xffa32a,.9);
  if(n.includes('sasuke')||n.includes('kakashi'))for(let i=0;i<7;i++){const bolt=new THREE.Mesh(new THREE.TorusGeometry(.28+i*.035,.025,5,10),new THREE.MeshBasicMaterial({color:0x9ceaff}));bolt.position.copy(origin);bolt.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);scene.add(bolt);effects.push({mesh:bolt,life:.28,max:.28,velocity:new THREE.Vector3((Math.random()-.5)*3,(Math.random()-.5)*3,(Math.random()-.5)*3)});}
  if(n.includes('gaara'))for(let i=0;i<9;i++){const sand=new THREE.Mesh(new THREE.DodecahedronGeometry(.16,1),new THREE.MeshStandardMaterial({color:0xc6a06a}));sand.position.copy(origin);scene.add(sand);effects.push({mesh:sand,life:.65,max:.65,velocity:new THREE.Vector3((Math.random()-.5)*5,Math.random()*4,(Math.random()-.5)*5)});}
+ if(n.includes('naruto')){
+  const spin=new THREE.Mesh(new THREE.TorusGeometry(.38,.075,10,36),new THREE.MeshBasicMaterial({color:0xb9edff}));
+  spin.position.copy(origin);spin.rotation.set(.7,.4,.2);scene.add(spin);effects.push({mesh:spin,life:.8,max:.8,spin:true});
+  const core=new THREE.Mesh(new THREE.SphereGeometry(.25,18,14),new THREE.MeshBasicMaterial({color:0x5ccfff}));core.position.copy(origin);scene.add(core);effects.push({mesh:core,life:.8,max:.8});
+ }
+ if(n.includes('sasuke')||n.includes('kakashi')){
+  for(let i=0;i<5;i++){const arc=new THREE.Mesh(new THREE.TorusGeometry(.3+i*.09,.018,5,18),new THREE.MeshBasicMaterial({color:i%2?0x9ceaff:0x398cff}));arc.position.copy(origin);arc.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);scene.add(arc);effects.push({mesh:arc,life:.42,max:.42,spin:true});}
+ }
+ if(n.includes('rock lee')){
+  const aura=new THREE.Mesh(new THREE.TorusGeometry(.8,.09,8,28),new THREE.MeshBasicMaterial({color:0x63db77,transparent:true,opacity:.8}));aura.position.copy(origin);aura.rotation.x=Math.PI/2;scene.add(aura);effects.push({mesh:aura,life:.7,max:.7,spin:true});
+ }
  if(kind==='ultimate'){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.15,.07,8,36),new THREE.MeshBasicMaterial({color}));ring.position.copy(origin);ring.rotation.x=Math.PI/2;scene.add(ring);effects.push({mesh:ring,life:.6,max:.6});}
  const dir=new THREE.Vector3().subVectors(b.root.position,a.root.position).normalize();
  orb.position.addScaledVector(dir,1.0);
@@ -443,5 +448,5 @@ function updateFighter(f,dt){
  const other=f.player?rival:hero,look=other.root.position.clone().sub(f.root.position);f.root.rotation.y=Math.atan2(look.x,look.z);
 }
 function updateHud(){$('#heroHp').style.width=hero.hp+'%';$('#rivalHp').style.width=rival.hp+'%';$('#heroChakra').style.width=hero.chakra+'%';$('#rivalChakra').style.width=rival.chakra+'%';$('#comboDisplay').textContent=comboCount>=2?comboCount+' HITS COMBO':'';$('#supportDisplay').textContent='SUPORTE '+Math.round(supportGauge)+'% · SUB '+Math.round(substitutionGauge)+'%';}
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);comboTimer=Math.max(0,comboTimer-dt);if(comboTimer===0)comboCount=0;if(active&&hero&&rival){playerUpdate(dt);aiUpdate(dt);updateFighter(hero,dt);updateFighter(rival,dt);updateHud();const mid=hero.root.position.clone().add(rival.root.position).multiplyScalar(.5),separation=hero.root.position.distanceTo(rival.root.position),desired=new THREE.Vector3(mid.x,7+Math.min(2,separation*.12),Math.max(11,separation*1.05+8));camera.position.lerp(desired,.075);camera.lookAt(mid.x,1.15,mid.z)}if(ambientPoints){const a=ambientPoints.geometry.attributes.position.array;for(let i=1;i<a.length;i+=3){a[i]-=dt*(graphicsQuality==='low'?1.2:2.1);if(a[i]<.15)a[i]=12+Math.random()*5;}ambientPoints.geometry.attributes.position.needsUpdate=true;}for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;if(e.velocity){e.mesh.position.addScaledVector(e.velocity,dt);if(e.glow)e.glow.position.copy(e.mesh.position);if(e.target&&e.mesh.position.distanceTo(e.target.root.position.clone().add(new THREE.Vector3(0,1.5,0)))<1){hit(e.source,e.target,e.damage,e.kind);e.life=0}}else if(e.glow)e.glow.position.copy(e.mesh.position);const t=clamp(e.life/e.max,0,1);e.mesh.scale.setScalar(.4+(1-t)*1.8);if(e.mesh.material.opacity!==undefined)e.mesh.material.opacity=t;if(e.life<=0){scene.remove(e.mesh);e.mesh.geometry.dispose();e.mesh.material.dispose();if(e.glow)scene.remove(e.glow);effects.splice(i,1)}}if(shake>0){camera.position.x+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt)}renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);comboTimer=Math.max(0,comboTimer-dt);if(comboTimer===0)comboCount=0;if(active&&hero&&rival){playerUpdate(dt);aiUpdate(dt);updateFighter(hero,dt);updateFighter(rival,dt);updateHud();const mid=hero.root.position.clone().add(rival.root.position).multiplyScalar(.5),separation=hero.root.position.distanceTo(rival.root.position),desired=new THREE.Vector3(mid.x,7+Math.min(2,separation*.12),Math.max(11,separation*1.05+8));camera.position.lerp(desired,.075);camera.lookAt(mid.x,1.15,mid.z)}if(ambientPoints){const a=ambientPoints.geometry.attributes.position.array;for(let i=1;i<a.length;i+=3){a[i]-=dt*(graphicsQuality==='low'?1.2:2.1);if(a[i]<.15)a[i]=12+Math.random()*5;}ambientPoints.geometry.attributes.position.needsUpdate=true;}for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;if(e.velocity){e.mesh.position.addScaledVector(e.velocity,dt);if(e.glow)e.glow.position.copy(e.mesh.position);if(e.target&&e.mesh.position.distanceTo(e.target.root.position.clone().add(new THREE.Vector3(0,1.5,0)))<1){hit(e.source,e.target,e.damage,e.kind);e.life=0}}else if(e.glow)e.glow.position.copy(e.mesh.position);const t=clamp(e.life/e.max,0,1);if(e.spin){e.mesh.rotation.x+=dt*7;e.mesh.rotation.y+=dt*9;}e.mesh.scale.setScalar(.4+(1-t)*1.8);if(e.mesh.material.opacity!==undefined)e.mesh.material.opacity=t;if(e.life<=0){scene.remove(e.mesh);e.mesh.geometry.dispose();e.mesh.material.dispose();if(e.glow)scene.remove(e.glow);effects.splice(i,1)}}if(shake>0){camera.position.x+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt)}renderer.render(scene,camera)}
 init();
