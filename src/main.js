@@ -29,10 +29,17 @@ function loadExternalFighter(fighter){
    for(const clip of gltf.animations){
     const action=fighter.mixer.clipAction(clip),name=clip.name.toLowerCase();
     if(/idle|stand|wait/.test(name))fighter.modelActions.idle=action;
-    else if(/walk|run|move/.test(name))fighter.modelActions.move=action;
-    else if(/attack|punch|kick|combo/.test(name))fighter.modelActions.attack=action;
+    else if(/run|sprint/.test(name))fighter.modelActions.run=action;
+    else if(/walk|move/.test(name))fighter.modelActions.move=action;
+    else if(/kick/.test(name))fighter.modelActions.kick=action;
+    else if(/punch|combo|attack/.test(name))fighter.modelActions.attack=action;
+    else if(/guard|block|defend/.test(name))fighter.modelActions.guard=action;
+    else if(/dodge|evade|substitute/.test(name))fighter.modelActions.dodge=action;
+    else if(/jutsu|skill|special/.test(name))fighter.modelActions.jutsu=action;
+    else if(/ultimate|super/.test(name))fighter.modelActions.ultimate=action;
     else if(/hit|damage|hurt/.test(name))fighter.modelActions.hit=action;
-    else if(/jump|air/.test(name))fighter.modelActions.jump=action;
+    else if(/land/.test(name))fighter.modelActions.land=action;
+    else if(/jump|air|fall/.test(name))fighter.modelActions.jump=action;
    }
    fighter.modelActions.fallback=fighter.mixer.clipAction(gltf.animations[0]);
    (fighter.modelActions.idle||fighter.modelActions.fallback).play();
@@ -324,7 +331,7 @@ function spawnCharacterPower(a,b,kind,skill){
  const orb=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,wireframe:n.includes('sasuke')||n.includes('kakashi')}));
  orb.position.copy(origin);scene.add(orb);
  const glow=new THREE.PointLight(color,kind==='ultimate'?5:2.5,8);glow.position.copy(origin);scene.add(glow);
- effects.push({mesh:orb,glow,life,max:life,velocity:new THREE.Vector3(),target:b,damage:kind==='ultimate'?skill.ultimate:skill.jutsu,source:a,kind,charge:true});
+ const projectile={mesh:orb,glow,life,max:life,velocity:new THREE.Vector3(),target:b,damage:kind==='ultimate'?skill.ultimate:skill.jutsu,source:a,kind,charge:true};effects.push(projectile);
  burst(origin,color,kind==='ultimate'?1.5:1);
  if(n.includes('naruto'))burst(origin,0xffa32a,.9);
  if(n.includes('sasuke')||n.includes('kakashi'))for(let i=0;i<7;i++){const bolt=new THREE.Mesh(new THREE.TorusGeometry(.28+i*.035,.025,5,10),new THREE.MeshBasicMaterial({color:0x9ceaff}));bolt.position.copy(origin);bolt.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);scene.add(bolt);effects.push({mesh:bolt,life:.28,max:.28,velocity:new THREE.Vector3((Math.random()-.5)*3,(Math.random()-.5)*3,(Math.random()-.5)*3)});}
@@ -332,7 +339,7 @@ function spawnCharacterPower(a,b,kind,skill){
  if(kind==='ultimate'){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.15,.07,8,36),new THREE.MeshBasicMaterial({color}));ring.position.copy(origin);ring.rotation.x=Math.PI/2;scene.add(ring);effects.push({mesh:ring,life:.6,max:.6});}
  const dir=new THREE.Vector3().subVectors(b.root.position,a.root.position).normalize();
  orb.position.addScaledVector(dir,1.0);
- effects[effects.length-1].velocity=dir.multiplyScalar(kind==='ultimate'?15:12);
+ projectile.velocity=dir.multiplyScalar(kind==='ultimate'?15:12);
 }
 function spawnRanged(a,b,kind){
  const dir=new THREE.Vector3().subVectors(b.root.position,a.root.position).normalize();
@@ -403,7 +410,7 @@ function updateFighter(f,dt){
  }
  if(f.mixer){
   const moving=f.player?(keys.w||keys.a||keys.s||keys.d||Math.abs(stick.x)>.08||Math.abs(stick.y)>.08):f.root.position.distanceTo(hero.root.position)>2.4;
-  const a=f.modelActions||{},desired=f.stun>0?(a.hit||a.fallback):f.attack>0?(a.attack||a.fallback):f.jump>0?(a.jump||a.fallback):moving?(a.move||a.fallback):(a.idle||a.fallback);
+  const a=f.modelActions||{},kind=f.attackKind,desired=f.stun>0?(a.hit||a.fallback):f.guard?(a.guard||a.fallback):f.dodge>0?(a.dodge||a.fallback):f.attack>0?(kind==='ultimate'?(a.ultimate||a.jutsu||a.attack||a.fallback):kind==='jutsu'?(a.jutsu||a.attack||a.fallback):kind==='heavy'?(a.kick||a.attack||a.fallback):(a.attack||a.fallback)):f.jump>0?(a.jump||a.fallback):moving?(keys.shift?(a.run||a.move||a.fallback):(a.move||a.run||a.fallback)):(a.idle||a.fallback);
   if(desired&&f.currentModelAction!==desired){if(f.currentModelAction)f.currentModelAction.fadeOut(.14);desired.reset().fadeIn(.14).play();f.currentModelAction=desired;}
   f.mixer.update(dt);
  }
