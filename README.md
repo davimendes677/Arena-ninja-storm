@@ -1,47 +1,53 @@
-# Arena Ninja Storm
+# Naruto Ultimate Ninja Storm 3D
 
-Jogo de luta 3D para navegador, desenvolvido com HTML, CSS, JavaScript e Three.js.
+Projeto de jogo de luta 3D para navegador, usando HTML, CSS, JavaScript e Three.js.
 
-## Estado atual: protótipo técnico 0.2
+## Estado do projeto
 
-Esta atualização amplia a base existente sem criar outro projeto.
+A base existente foi mantida e está evoluindo em etapas. Esta etapa reforça o combate inspirado em Storm:
 
-- Menu com Batalha Livre, Treinamento, Modo História, Sobrevivência e Torneio.
-- Elenco ampliado com versões adicionais de Naruto e Sasuke.
-- Oito opções de arena, com variações de cenário procedural.
-- Combate com ataque rápido, técnica à distância, ultimate, defesa, carregamento de chakra, dash, salto e esquiva.
-- IA adversária básica; no Treinamento, o rival funciona como alvo de prática.
-- HUD de vida e chakra.
-- Controles de toque para Android, incluindo esquiva.
-- Interface responsiva e compatibilidade planejada para GitHub Pages.
+- Chakra Dash com consumo contínuo de chakra e aproximação do adversário.
+- Jutsu de substituição com teleportação, tronco de madeira e efeito de fumaça.
+- Projéteis e efeitos visuais diferentes para Naruto, Sasuke, Sakura, Kakashi, Gaara, Rock Lee, Itachi e Pain.
+- Carregador GLB mais rigoroso: um modelo externo só substitui o personagem provisório quando contém malha esquelética (SkinnedMesh) e animações.
+- Controles de toque continuam disponíveis.
+
+## Referências de mecânica e visual
+
+Consulte [docs/REFERENCIAS.md](docs/REFERENCIAS.md) para manuais, páginas oficiais e guia de gameplay.
+
+## Modelos 3D necessários
+
+O projeto ainda não contém modelos de personagens profissionais em GLB. Para obter o visual anime 3D de qualidade Storm, adicione modelos originais ou licenciados com esqueleto humanoide, malha skinned, animações e materiais preparados para cel-shading. O carregador procura assets/models/<nome-do-personagem>.glb. Veja [assets/models/README.md](assets/models/README.md).
+
+As arenas externas podem ser colocadas em assets/arenas/. Veja [assets/arenas/README.md](assets/arenas/README.md).
+
+**Importante:** não há modelos GLB profissionais incluídos nesta versão. Sem esses arquivos, o jogo mantém o rig procedural provisório e não deve ser descrito como tendo personagens equivalentes aos modelos de Storm 4. Não use modelos, texturas, animações ou áudio extraídos dos jogos comerciais sem autorização.
 
 ## Controles
 
 - WASD: movimentar
-- J: ataque rápido
-- K: técnica especial
+- J: ataque
+- F: golpe pesado
+- R: shuriken
+- K: jutsu
 - L: técnica suprema
 - U: defesa
-- Q: esquiva
+- Q: substituição
 - I: carregar chakra
 - Espaço: salto
-- Shift: dash
-- Celular: direcional e botões na tela.
+- Shift: Chakra Dash
+
+No Android, use o analógico e os botões na tela.
 
 ## Executar
 
-Abra o projeto por um servidor estático ou publique a raiz do repositório com GitHub Pages. O Three.js é carregado por CDN, então é necessária conexão com a internet.
-
-## Limitações atuais
-
-Este ainda é um protótipo técnico. Os lutadores são malhas procedurais provisórias, não modelos de anime detalhados com rig e animações profissionais. As opções Sobrevivência, Torneio e História ainda não possuem campanhas, progressão ou regras completas próprias. Os golpes não possuem conjuntos exclusivos completos por personagem. Não há multiplayer.
+Abra por um servidor estático ou publique a raiz do repositório com GitHub Pages. Three.js é carregado por CDN, portanto é necessária conexão com a internet.
 
 ## Próximas etapas
 
-1. Validar o funcionamento no navegador Android e corrigir erros encontrados.
-2. Integrar modelos 3D originais/licenciados em formato GLB, com rig e animações.
-3. Criar combos encadeados, substituição, combate aéreo e técnicas específicas por personagem.
-4. Implementar regras completas para História, Sobrevivência e Torneio.
-5. Refinar arenas, efeitos, câmera, colisões e desempenho.
-
-Os assets externos devem ter licença compatível com o projeto. A inspiração visual não implica reprodução de modelos, texturas ou materiais protegidos da franquia.
+1. Integrar modelos 3D licenciados com rig e animações profissionais.
+2. Implementar combos encadeados e jutsus individuais com animações dedicadas.
+3. Completar suporte, troca de líder e despertar.
+4. Criar modos História, Sobrevivência e Torneio com progressão real.
+5. Fazer testes de navegador Android, colisões, câmera e desempenho.
