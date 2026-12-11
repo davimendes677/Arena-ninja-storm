@@ -1,65 +1,30 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090d18">
-  <meta name="description" content="Arena Ninja Storm: projeto de luta 3D inspirado em Naruto, com Three.js e personagens GLB animados.">
-  <title>Arena Ninja Storm | 3D</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
-  </script>
-</head>
-<body>
-  <main id="game-shell">
-    <canvas id="game-canvas" aria-label="Arena 3D"></canvas>
-    <div class="vignette"></div>
-    <section id="main-menu" class="screen active">
-      <div class="brand"><span class="brand-mark">忍</span><div><p>PROJETO FAN-MADE</p><h1>ARENA <b>NINJA</b> STORM</h1></div></div>
-      <p class="eyebrow">BATALHAS 3D • COMBATE CINEMATOGRÁFICO</p>
-      <div class="menu-actions">
-        <button class="primary" id="start-battle">ENTRAR NA ARENA <span>↗</span></button>
-        <button class="menu-button" data-screen="fighters-screen">PERSONAGENS</button>
-        <button class="menu-button" data-screen="modes-screen">MODOS DE JOGO</button>
-        <button class="menu-button" data-screen="settings-screen">CONFIGURAÇÕES</button>
-      </div>
-      <p class="menu-foot">UMA NOVA BASE 3D EM DESENVOLVIMENTO</p>
-    </section>
-    <section id="fighters-screen" class="screen sub-screen">
-      <button class="back-button" data-screen="main-menu">← VOLTAR</button>
-      <p class="eyebrow">SELEÇÃO DE LUTADORES</p><h2>ESCOLHA SEU <b>NINJA</b></h2>
-      <div class="fighter-grid">
-        <button class="fighter-card selected" data-fighter="naruto"><span>01</span><strong>NARUTO</strong><small>UZUMAKI</small></button>
-        <button class="fighter-card" data-fighter="sasuke"><span>02</span><strong>SASUKE</strong><small>UCHIHA</small></button>
-        <button class="fighter-card locked"><span>03</span><strong>KAKASHI</strong><small>MODELO PENDENTE</small></button>
-        <button class="fighter-card locked"><span>04</span><strong>SAKURA</strong><small>MODELO PENDENTE</small></button>
-      </div>
-      <p class="asset-note">Os lutadores só entram na batalha quando seus modelos GLB rigados forem adicionados à pasta de personagens. Não há bonecos geométricos substituindo modelos ausentes.</p>
-    </section>
-    <section id="modes-screen" class="screen sub-screen">
-      <button class="back-button" data-screen="main-menu">← VOLTAR</button>
-      <p class="eyebrow">MODOS</p><h2>ESCOLHA A <b>BATALHA</b></h2>
-      <div class="mode-list"><button class="mode-card selected" data-mode="free">BATALHA LIVRE <small>Combate 1 contra 1</small></button><button class="mode-card" data-mode="training">TREINAMENTO <small>Praticar movimentação e técnicas</small></button><button class="mode-card disabled">MODO HISTÓRIA <small>Em desenvolvimento</small></button><button class="mode-card disabled">TORNEIO <small>Em desenvolvimento</small></button></div>
-    </section>
-    <section id="settings-screen" class="screen sub-screen">
-      <button class="back-button" data-screen="main-menu">← VOLTAR</button>
-      <p class="eyebrow">PREFERÊNCIAS</p><h2>CONFIGURAÇÕES</h2>
-      <label class="setting-row">Qualidade gráfica <select id="quality"><option value="high">Alta</option><option value="medium">Média</option><option value="low">Baixa</option></select></label>
-      <label class="setting-row">Som <input id="sound-toggle" type="checkbox" checked></label>
-      <p class="asset-note">A qualidade afeta sombras, resolução e efeitos. Modelos 3D pesados podem exigir redução no celular.</p>
-    </section>
-    <section id="battle-hud" class="hud hidden">
-      <div class="hud-top"><div class="player-panel"><b id="player-name">NARUTO</b><div class="bar"><i id="player-health"></i></div><div class="chakra-bar"><i id="player-chakra"></i></div></div><div class="round-label">BATALHA LIVRE <span>VS</span></div><div class="player-panel enemy"><b id="enemy-name">SASUKE</b><div class="bar"><i id="enemy-health"></i></div><div class="chakra-bar"><i id="enemy-chakra"></i></div></div></div>
-      <div id="asset-warning" class="asset-warning hidden"><b>MODELO 3D NÃO ENCONTRADO</b><span>Adicione os arquivos GLB indicados em docs/ASSETS.md para habilitar os lutadores.</span></div>
-      <div class="hud-bottom"><div class="move-hint">WASD / ANALÓGICO · J ATAQUE · K JUTSU · L ESQUIVA</div><button id="exit-battle" class="exit-button">SAIR DA BATALHA</button></div>
-      <div class="mobile-controls">
-        <div class="mobile-stick" id="virtual-stick"><span></span></div>
-        <div class="mobile-actions"><button data-action="attack">ATQ</button><button data-action="jump">PULO</button><button data-action="guard">DEF</button><button data-action="chakra">CHAKRA</button><button data-action="jutsu">JUTSU</button><button data-action="ultimate">ULT</button></div>
-      </div>
-    </section>
-    <div id="toast" role="status"></div>
-  </main>
-  <script type="module" src="./src/main.js"></script>
-</body>
-</html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10151c"><title>Naruto 3D Story</title>
+<style>
+*{box-sizing:border-box}html,body,#app{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1016;color:#f4f1e9;font-family:system-ui,Arial}button{border:1px solid #ffffff30;border-radius:9px;padding:13px 18px;background:#202a36;color:white;font-weight:800}button.primary{background:linear-gradient(135deg,#f3b94e,#d96a25);color:#17130e;border:0}#menu,#chapters{position:absolute;inset:0;z-index:3;padding:8vw;display:flex;align-items:center;background:linear-gradient(90deg,#080d14 0%,#080d14e8 48%,#080d1460)}#chapters{display:none;justify-content:center;background:#080d14ed}.copy{max-width:650px}.eyebrow{color:#f2b84b;letter-spacing:.2em;font-size:12px;font-weight:900}.logo{font-size:clamp(48px,9vw,100px);font-weight:1000;line-height:.88;margin:18px 0;letter-spacing:-.07em}.logo span{color:#e87524}.sub{max-width:480px;color:#c0c6ce;line-height:1.6}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.card{width:min(760px,100%);padding:30px;background:#17212d;border:1px solid #ffffff25;border-radius:16px}.card h1{font-size:clamp(28px,5vw,46px)}.chapter{display:block;width:100%;text-align:left;margin:12px 0;background:#101923}.chapter small{display:block;color:#aab5c2;margin-top:7px}#game{position:absolute;inset:0;display:none}canvas{width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;inset:0;pointer-events:none;display:none}.bars{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;gap:10px}.barbox{background:#0b111bdc;border:1px solid #ffffff30;padding:10px;border-radius:8px;min-width:130px;font-size:11px;font-weight:900}.bar{height:9px;background:#492b2b;border-radius:9px;margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;background:#ef654d;width:100%}.blue i{background:#4ba9ef}#label{position:absolute;top:90px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.12em;background:#0b111bdc;padding:8px 12px;border-radius:20px;white-space:nowrap}.stick{position:absolute;bottom:22px;left:20px;width:118px;height:118px;border:2px solid #ffffff66;background:#dce8f022;border-radius:50%;pointer-events:auto;touch-action:none}.buttons{position:absolute;right:16px;bottom:18px;display:grid;grid-template-columns:repeat(2,62px);gap:9px;pointer-events:auto}.buttons button{width:62px;height:62px;padding:0;border-radius:50%;font-size:10px;background:#111a26e8;touch-action:manipulation}.buttons .primary{background:#c65a2c}.topbtn{position:absolute;top:14px;left:50%;transform:translateX(-50%);pointer-events:auto}#dialog{position:absolute;bottom:19%;left:50%;transform:translateX(-50%);width:min(680px,90%);background:#0b111bf2;border:1px solid #e7ae4b;padding:16px;border-radius:8px;pointer-events:auto;display:none}#dialog strong{display:block;color:#f2b84b;margin-bottom:6px}#dialog button{float:right;padding:7px 12px}#result{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#080d14cc;pointer-events:auto}#result .card{text-align:center}@media(max-width:600px){#menu{align-items:flex-end;padding:24px 22px 90px}.logo{font-size:58px}.sub{font-size:14px}.stick{width:106px;height:106px;left:12px;bottom:14px}.buttons{right:10px;bottom:12px;grid-template-columns:repeat(2,56px)}.buttons button{width:56px;height:56px}.barbox{min-width:110px}}
+</style></head>
+<body><div id="app">
+<section id="menu"><div class="copy"><div class="eyebrow">PROJETO FAN-MADE • JOGO 3D PARA NAVEGADOR</div><div class="logo">NARUTO<br><span>3D STORY</span></div><p class="sub">Uma jornada shinobi em capítulos. Explore arenas, enfrente rivais e domine técnicas especiais nesta experiência 3D para navegador e celular.</p><div class="actions"><button class="primary" id="start">INICIAR JORNADA</button><button id="about">SOBRE O PROJETO</button></div><p class="eyebrow">BUILD 0.1.0 • WEBGL</p></div></section>
+<section id="chapters"><div class="card"><div class="eyebrow">MODO HISTÓRIA</div><h1>A VONTADE DO FOGO</h1><p class="sub">Prólogo jogável com diálogo e batalha de teste. Novos capítulos serão adicionados em atualizações.</p><button class="chapter" id="chapter1"><b>PRÓLOGO • O DESAFIO NA ARENA</b><small>Conheça os controles e enfrente seu primeiro rival.</small></button><button class="chapter" disabled>CAPÍTULO 01 • EM PRODUÇÃO</button><button id="back">VOLTAR</button></div></section>
+<section id="game"><div id="hud"><div class="bars"><div class="barbox">NARUTO UZUMAKI<div class="bar"><i id="hp"></i></div><div class="bar blue"><i id="chakra"></i></div></div><div class="barbox" style="text-align:right">RIVAL DA ARENA<div class="bar"><i id="ehp" style="background:#e6b14c"></i></div></div></div><div id="label">PRÓLOGO • O DESAFIO NA ARENA</div><div class="stick" id="stick"></div><div class="buttons"><button id="guard">DEFESA</button><button id="attack">ATAQUE</button><button id="charge">CHAKRA</button><button class="primary" id="jutsu">JUTSU</button></div><button class="topbtn" id="pause">PAUSAR</button><div id="dialog"><strong id="speaker">IRUKA</strong><span id="line"></span><button id="next">CONTINUAR ▸</button></div><div id="result"><div class="card"><h1 id="resultTitle">VITÓRIA</h1><p id="resultText">Prólogo concluído.</p><button class="primary" id="home">VOLTAR AO MENU</button></div></div></div></section>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id);let scene,camera,renderer,clock,hero,rival,hp=100,chakra=65,ehp=100,paused=false,dialogue=0,move={x:0,z:0},guarding=false,cool=0,enemyCool=1;
+const lines=[['IRUKA','Naruto! Hoje você vai mostrar o quanto aprendeu.'],['NARUTO','Pode deixar! Eu vou me tornar Hokage, dattebayo!'],['IRUKA','Observe seu adversário e escolha a hora certa de atacar.'],['NARUTO','Certo. Vamos nessa!']];
+function menu(){ $('menu').style.display='flex';$('chapters').style.display='none';$('game').style.display='none';if(renderer){renderer.setAnimationLoop(null);renderer.dispose();renderer=null;}}
+function fighter(main){const g=new THREE.Group(),mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.85}),skin=mat(main?0xf0b88d:0xd5ad91),cloth=mat(main?0xe87524:0x28394f),dark=mat(0x202a36),hair=mat(main?0xf0c44f:0x171c25);function add(geo,m,x,y,z){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o;}add(new THREE.CapsuleGeometry(.34,.7,4,8),cloth,0,1.05,0);add(new THREE.SphereGeometry(.28,12,10),skin,0,1.72,0);add(new THREE.BoxGeometry(.56,.15,.12),dark,0,1.78,.24);for(let i=0;i<5;i++){let s=add(new THREE.ConeGeometry(.12,.35,5),hair,(i-2)*.13,2.02,0);s.rotation.z=(i-2)*-.28;}for(const side of [-1,1]){let a=add(new THREE.CapsuleGeometry(.105,.48,3,6),cloth,side*.42,1.15,0);a.rotation.z=side*.28;add(new THREE.CapsuleGeometry(.13,.43,3,6),dark,side*.17,.38,0);}return g;}
+function setup(){scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb1c2);scene.fog=new THREE.Fog(0x9bb1c2,18,48);camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);camera.position.set(0,6.4,10.5);renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);$('game').prepend(renderer.domElement);scene.add(new THREE.HemisphereLight(0xddeeff,0x586044,2));let sun=new THREE.DirectionalLight(0xffe0b5,2);sun.position.set(-5,10,6);scene.add(sun);let floor=new THREE.Mesh(new THREE.CircleGeometry(11,48),new THREE.MeshStandardMaterial({color:0x9b8a70,roughness:1}));floor.rotation.x=-Math.PI/2;scene.add(floor);scene.add(new THREE.GridHelper(22,22,0x756a58,0x8d806d));for(let i=0;i<12;i++){let a=i/12*Math.PI*2,r=12,h=2+Math.random()*4,b=new THREE.Mesh(new THREE.BoxGeometry(1.4,h,1.4),new THREE.MeshStandardMaterial({color:0x747b7d}));b.position.set(Math.cos(a)*r,h/2,Math.sin(a)*r);scene.add(b);}hero=fighter(true);hero.position.set(-2,0,0);scene.add(hero);rival=fighter(false);rival.position.set(2,0,-1);scene.add(rival);clock=new THREE.Clock();}
+function hud(){ $('hp').style.width=hp+'%';$('chakra').style.width=chakra+'%';$('ehp').style.width=ehp+'%';}
+function say(){if(dialogue<lines.length){$('speaker').textContent=lines[dialogue][0];$('line').textContent=lines[dialogue][1];$('dialog').style.display='block';paused=true;}else{$('dialog').style.display='none';paused=false;}}
+function end(win){paused=true;$('resultTitle').textContent=win?'VITÓRIA!':'DERROTA';$('resultText').textContent=win?'Você concluiu o prólogo.':'O rival venceu. Tente novamente.';$('result').style.display='flex';if(win)localStorage.setItem('narutoStoryProgress','1');}
+function start(){ $('menu').style.display='none';$('chapters').style.display='none';$('game').style.display='block';$('hud').style.display='block';$('result').style.display='none';hp=100;chakra=65;ehp=100;dialogue=0;paused=false;setup();hud();say();renderer.setAnimationLoop(tick);}
+function hit(){if(paused||cool>0)return;cool=.4;if(hero.position.distanceTo(rival.position)<2.5){ehp=Math.max(0,ehp-9);rival.position.x+=hero.position.x<rival.position.x?.2:-.2;hud();if(!ehp)end(true);}}
+function cast(){if(paused||chakra<25||cool>0)return;chakra-=25;cool=.8;if(hero.position.distanceTo(rival.position)<5){ehp=Math.max(0,ehp-24);hud();if(!ehp)end(true);}else alert('Chegue mais perto do adversário.');}
+function tick(){if(!renderer)return;let dt=Math.min(clock.getDelta(),.04);if(!paused){cool=Math.max(0,cool-dt);enemyCool-=dt;let v=new THREE.Vector3(move.x,0,move.z);if(v.length()>1)v.normalize();hero.position.addScaledVector(v,dt*4.3);hero.position.x=THREE.MathUtils.clamp(hero.position.x,-7,7);hero.position.z=THREE.MathUtils.clamp(hero.position.z,-6,6);if(v.lengthSq())hero.rotation.y=Math.atan2(v.x,v.z);let dx=hero.position.x-rival.position.x,dz=hero.position.z-rival.position.z,d=Math.hypot(dx,dz);if(d>1.55){rival.position.x+=dx/d*dt*1.4;rival.position.z+=dz/d*dt*1.4;}else if(enemyCool<=0){enemyCool=1.4;hp=Math.max(0,hp-(guarding?2:8));hud();if(!hp)end(false);}camera.position.lerp(new THREE.Vector3(hero.position.x*.25,6.4,hero.position.z+8.5),dt*2);camera.lookAt(hero.position.x*.25,1,hero.position.z);}renderer.render(scene,camera);}
+$('start').onclick=()=>{$('menu').style.display='none';$('chapters').style.display='flex';};$('back').onclick=menu;$('chapter1').onclick=start;$('about').onclick=()=>alert('Projeto fan-made independente e não oficial.');$('next').onclick=()=>{dialogue++;say();};$('attack').onclick=hit;$('jutsu').onclick=cast;$('charge').onclick=()=>{if(!paused){chakra=Math.min(100,chakra+18);hud();}};$('guard').onpointerdown=()=>guarding=true;$('guard').onpointerup=()=>guarding=false;$('guard').onpointerleave=()=>guarding=false;$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'RETOMAR':'PAUSAR';};$('home').onclick=menu;
+const stick=$('stick');let pointer=null;function joy(e){let r=stick.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width*.38),z=(e.clientY-r.top-r.height/2)/(r.height*.38),d=Math.hypot(x,z);if(d>1){x/=d;z/=d;}move={x,z};}stick.onpointerdown=e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);joy(e);};stick.onpointermove=e=>{if(e.pointerId===pointer)joy(e);};stick.onpointerup=()=>{pointer=null;move={x:0,z:0};};addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')move.z=-1;if(e.key==='s'||e.key==='ArrowDown')move.z=1;if(e.key==='a'||e.key==='ArrowLeft')move.x=-1;if(e.key==='d'||e.key==='ArrowRight')move.x=1;if(e.key==='j')hit();if(e.key==='k')cast();if(e.key==='l')chakra=Math.min(100,chakra+18);});addEventListener('keyup',()=>move={x:0,z:0});addEventListener('resize',()=>{if(renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}});menu();
+</script></body></html>
