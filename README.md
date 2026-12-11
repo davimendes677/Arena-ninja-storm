@@ -1,41 +1,20 @@
-# Arena Ninja Storm
+# Naruto 3D Story
 
-Projeto fan-made de luta 3D para navegador, construído com Three.js. A direção de jogo toma como referência a apresentação de batalhas da série Ultimate Ninja STORM, sem copiar arquivos proprietários.
-
-## Estado real desta versão
-
-- Cena 3D com arena, iluminação, sombras, atmosfera e câmera dinâmica.
-- Interface inicial, seleção inicial de Naruto/Sasuke, seleção de modos e configurações.
-- Carregador de personagens GLB com esqueleto e animações via GLTFLoader, AnimationMixer e SkeletonUtils.
-- Controles de teclado e interface mobile.
-- Sistema inicial de vida, chakra, combo, ataque, jutsu e técnica suprema.
-- **Modelos de personagens Naruto/Sasuke ainda precisam ser adicionados** em `assets/models/characters/`. Sem esses arquivos, o jogo não cria bonecos de cubos ou formas geométricas: mostra um aviso de asset ausente.
+Projeto fan-made independente, sem vínculo oficial com os titulares da franquia.
 
 ## Executar
-
-Abra o projeto por um servidor web ou GitHub Pages. O Three.js é carregado por CDN, então é necessária conexão com a internet.
-
-## Arquivos GLB necessários
-
-Veja [docs/ASSETS.md](docs/ASSETS.md). Os modelos precisam ter malha skinned, esqueleto humanoide e animações nomeadas. Use apenas modelos próprios ou com licença que permita o uso e a redistribuição no projeto.
+Abra o site pelo GitHub Pages ou por um servidor estático moderno com suporte a WebGL e módulos ES. O Three.js é carregado pela CDN jsDelivr, portanto é necessária conexão com a internet.
 
 ## Controles
+- Celular: joystick virtual; botões Defesa, Ataque, Chakra e Jutsu.
+- Teclado: WASD/setas para mover; J para atacar; K para Jutsu; L para carregar chakra.
 
-- WASD: movimentar
-- J: ataque
-- K: jutsu
-- L: técnica suprema
-- Shift: carregar chakra
-- Mobile: analógico virtual e botões na tela
+## Build 0.1.0
+- Menu inicial e seleção de capítulos.
+- Prólogo com diálogo.
+- Arena 3D e lutadores estilizados gerados proceduralmente.
+- Barras de vida e chakra, combate básico e rival com IA simples.
+- Vitória/derrota e salvamento local do prólogo.
 
-## Limitações transparentes
-
-Esta é a primeira reconstrução da fundação jogável, não um jogo AAA concluído. Não há ainda modelos oficiais/licenciados dos personagens, animações cinematográficas exclusivas, modo história completo, suporte de equipe, destruição avançada ou testes em uma variedade de aparelhos. A qualidade final depende especialmente da integração de modelos e animações profissionais. Three.js pode apresentar um jogo 3D no navegador, mas não substitui automaticamente a pipeline de produção de um título de console.
-
-## Referências de direção
-
-- [Bandai Namco: Naruto Shippuden Ultimate Ninja Storm 4](https://www.bandainamcoent.com/games/naruto-shippuden-ultimate-ninja-storm-4)
-- [Bandai Namco: Naruto x Boruto Ultimate Ninja Storm Connections](https://www.bandainamcoent.com/pt_br/games/naruto-x-boruto-ultimate-ninja-storm-connections)
-- [Trailer de sistema de jogo de Storm Connections, Bandai Namco Brasil](https://www.youtube.com/watch?v=Xc-0hjTS8F0)
-
-O projeto é não oficial e não é afiliado à Bandai Namco, CyberConnect2 ou aos titulares de Naruto.
+## Próximas etapas
+Modelos 3D originais, animações, câmera de combate, combos, capítulos narrativos, exploração, áudio e otimização.
