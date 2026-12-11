@@ -22,9 +22,15 @@ function loadExternalFighter(fighter){
  const url='./assets/models/'+assetSlug(fighter.data.name)+'.glb';
  cachedGLTF(url,modelCache).then(gltf=>{
   if(!fighter.root||!fighter.root.parent)return;
-  const model=cloneSkinned(gltf.scene);normalizeImportedModel(model,2.85);
+  const model=cloneSkinned(gltf.scene);
+  let hasSkinnedMesh=false;model.traverse(o=>{if(o.isSkinnedMesh)hasSkinnedMesh=true;});
+  if(!hasSkinnedMesh||!gltf.animations?.length){
+   console.warn('[Arena Ninja Storm] GLB ignorado: o lutador precisa de malha skinned e animações:',url);
+   return;
+  }
+  normalizeImportedModel(model,2.85);
   fighter.root.add(model);fighter.body.visible=false;fighter.externalModel=model;
-  if(gltf.animations?.length){
+  {
    fighter.mixer=new THREE.AnimationMixer(model);fighter.modelActions={};
    for(const clip of gltf.animations){
     const action=fighter.mixer.clipAction(clip),name=clip.name.toLowerCase();
